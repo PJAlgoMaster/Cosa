@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerShell 150 MCQ - Interactive Trainer</title>
+<style>
+    :root {
+        --ps-blue: #0078d4;
+        --ps-dark: #001f3f;
+        --success: #28a745;
+        --danger: #dc3545;
+    }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #000037; margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 800px; width: 100%; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    
+    .header-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; color: #555; }
+    .progress-container { background: #eee; height: 8px; border-radius: 4px; margin-bottom: 25px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--ps-blue); width: 0%; transition: 0.3s; }
+
+    .question-area h2 { font-size: 1.25rem; color: var(--ps-dark); margin-bottom: 20px; line-height: 1.4; }
+    
+    .option { 
+        display: block; padding: 14px 18px; margin-bottom: 12px; border: 2px solid #e1e4e8; 
+        border-radius: 8px; cursor: pointer; transition: 0.2s ease; background: #fff;
+    }
+    .option:hover:not(.locked) { border-color: var(--ps-blue); background: #f0f8ff; }
+    
+    .option.correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: 600; }
+    .option.wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+    .option.locked { cursor: default; }
+
+    .explanation-box { 
+        margin-top: 20px; padding: 15px; border-radius: 8px; background: #e7f3ff; 
+        border-left: 5px solid var(--ps-blue); display: none; animation: fadeIn 0.4s;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .footer-nav { display: flex; justify-content: space-between; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+    button { padding: 10px 25px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    .btn-next { background: var(--ps-blue); color: white; }
+    .btn-next:hover { background: #005a9e; }
+    .btn-prev { background: #6c757d; color: white; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+
+    #summary { text-align: center; display: none; }
+    .final-score { font-size: 3rem; color: var(--ps-blue); margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header-info">
+            <span id="q-label">Question 1/150</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-container"><div class="progress-bar" id="p-bar"></div></div>
+
+        <div class="question-area">
+            <h2 id="q-text">Loading...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-area" class="explanation-box"></div>
+        </div>
+
+        <div class="footer-nav">
+            <button class="btn-prev" id="prev-btn" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="next-btn" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="summary">
+        <h1>Quiz Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg"></p>
+        <button class="btn-next" onclick="location.reload()">Try Again</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"1. Which symbol is used to declare a variable in PowerShell?", o:["#", "@", "$", "%"], a:2, e:"Variables in PowerShell always begin with the $ symbol."},
+    {q:"2. Which cmdlet displays all running services?", o:["Get-Process", "Get-Service", "Get-Command", "Restart-Service"], a:1, e:"Get-Service displays the status of system services."},
+    {q:"3. Which cmdlet shows running processes?", o:["Get-Service", "Get-Command", "Get-Process", "Test-Connection"], a:2, e:"Get-Process displays currently running processes."},
+    {q:"4. Which cmdlet is used to get help about commands?", o:["Get-Service", "Get-Help", "Get-Process", "Help-Desk"], a:1, e:"Get-Help displays help information about PowerShell commands."},
+    {q:"5. Which cmdlet lists all available PowerShell commands?", o:["Get-Help", "Get-Process", "Get-Command", "Show-Command"], a:2, e:"Get-Command lists all available commands."},
+    {q:"6. Which cmdlet checks network connectivity to another host?", o:["Restart-Service", "Get-Service", "Test-Connection", "Ping-Service"], a:2, e:"Test-Connection is similar to the ping command."},
+    {q:"7. Which cmdlet restarts a service?", o:["Stop-Service", "Start-Service", "Restart-Service", "Reset-Service"], a:2, e:"Restart-Service stops and starts a service again."},
+    {q:"8. What is PowerShell primarily used for?", o:["Video editing", "System administration and automation", "Gaming", "Graphic designing"], a:1, e:"PowerShell is a scripting and automation framework."},
+    {q:"9. Which loop repeats until a condition becomes false?", o:["foreach", "do-while", "switch", "if"], a:1, e:"do-while loop continues while condition is true."},
+    {q:"10. Which keyword is used for conditional statements?", o:["loop", "switch", "if", "foreach"], a:2, e:"if is used for conditions in PowerShell."},
+    {q:"11. Which loop iterates through items in a collection?", o:["foreach", "while", "switch", "if"], a:0, e:"foreach processes each item in a collection."},
+    {q:"12. Which execution policy prevents all scripts from running?", o:["RemoteSigned", "Unrestricted", "Restricted", "Bypass"], a:2, e:"Restricted policy blocks all PowerShell scripts."},
+    {q:"13. Which execution policy allows local scripts but requires signed remote scripts?", o:["Restricted", "RemoteSigned", "AllSigned", "Undefined"], a:1, e:"RemoteSigned allows local scripts without signatures."},
+    {q:"14. Which cmdlet changes PowerShell execution policy?", o:["Set-ExecutionPolicy", "Get-ExecutionPolicy", "New-ExecutionPolicy", "Restart-ExecutionPolicy"], a:0, e:"Set-ExecutionPolicy changes script execution settings."},
+    {q:"15. Which cmdlet displays current execution policy?", o:["Get-ExecutionPolicy", "Show-ExecutionPolicy", "Get-Policy", "Check-ExecutionPolicy"], a:0, e:"Get-ExecutionPolicy shows current script policy."},
+    {q:"16. Which variable stores the current object in a pipeline?", o:["$current", "$_", "$object", "$this"], a:1, e:"$_ represents current pipeline object."},
+    {q:"17. Which operator is used for equality comparison?", o:["=", "==", "-eq", "-equals"], a:2, e:"-eq compares values in PowerShell."},
+    {q:"18. Which operator means “not equal”?", o:["-neq", "!=", "<>", "-not"], a:0, e:"-neq checks inequality."},
+    {q:"19. Which statement is used to handle multiple conditions?", o:["if", "switch", "foreach", "while"], a:1, e:"switch evaluates multiple conditions efficiently."},
+    {q:"20. Which cmdlet starts a background job?", o:["Start-Service", "Start-Process", "Start-Job", "Start-Task"], a:2, e:"Start-Job runs commands in background."},
+    {q:"21. Which cmdlet displays background jobs?", o:["Show-Job", "Get-Job", "View-Job", "List-Job"], a:1, e:"Get-Job lists PowerShell background jobs."},
+    {q:"22. Which cmdlet receives output from a completed background job?", o:["Receive-Job", "Get-JobOutput", "Show-Job", "Fetch-Job"], a:0, e:"Receive-Job retrieves job output."},
+    {q:"23. Which cmdlet removes completed jobs?", o:["Clear-Job", "Stop-Job", "Remove-Job", "Delete-Job"], a:2, e:"Remove-Job deletes background jobs."},
+    {q:"24. Which keyword handles exceptions in PowerShell?", o:["catch", "error", "trap", "fail"], a:0, e:"catch handles exceptions in try-catch blocks."},
+    {q:"25. Which block contains code that may generate errors?", o:["catch", "error", "try", "finally"], a:2, e:"try block contains risky code."},
+    {q:"26. Which block always executes whether error occurs or not?", o:["catch", "try", "finally", "switch"], a:2, e:"finally always runs."},
+    {q:"27. Which automatic variable stores the last error?", o:["$LASTERROR", "$ERROR", "$ERR", "$FAILED"], a:1, e:"$ERROR contains recent errors."},
+    {q:"28. Which cmdlet enables remote management?", o:["Enable-PSRemoting", "Start-Remote", "Enable-Remote", "Open-Session"], a:0, e:"Enable-PSRemoting configures PowerShell remoting."},
+    {q:"29. Which protocol is commonly used for PowerShell remoting?", o:["FTP", "HTTP/HTTPS", "SMTP", "LDAP"], a:1, e:"PowerShell remoting uses WS-Management over HTTP/HTTPS."},
+    {q:"30. Which cmdlet creates a remote session?", o:["New-PSSession", "Open-PSSession", "Connect-Remote", "Start-RemoteSession"], a:0, e:"New-PSSession creates remote PowerShell sessions."},
+    {q:"31. Which cmdlet enters an interactive remote session?", o:["Enter-PSSession", "Open-PSSession", "Invoke-Session", "Remote-Session"], a:0, e:"Enter-PSSession starts interactive remoting."},
+    {q:"32. Which cmdlet executes commands on remote computers?", o:["Invoke-Command", "Start-Remote", "Execute-Remote", "Run-Remote"], a:0, e:"Invoke-Command runs commands remotely."},
+    {q:"33. Which symbol is used for comments in PowerShell?", o:["//", "#", "/*", "--"], a:1, e:"# starts a single-line comment."},
+    {q:"34. Which loop checks condition before execution?", o:["do-while", "foreach", "while", "switch"], a:2, e:"while checks condition first."},
+    {q:"35. Which loop guarantees at least one execution?", o:["while", "foreach", "do-while", "switch"], a:2, e:"do-while executes once before condition check."},
+    {q:"36. Which cmdlet stops a background job?", o:["Stop-Job", "Remove-Job", "End-Job", "Disable-Job"], a:0, e:"Stop-Job terminates running jobs."},
+    {q:"37. Which execution policy requires all scripts to be digitally signed?", o:["Restricted", "AllSigned", "RemoteSigned", "Bypass"], a:1, e:"AllSigned requires signatures for all scripts."},
+    {q:"38. Which execution policy ignores all restrictions?", o:["Restricted", "RemoteSigned", "Bypass", "AllSigned"], a:2, e:"Bypass ignores execution policy warnings."},
+    {q:"39. Which cmdlet displays syntax and examples for commands?", o:["Get-Help", "Show-Help", "Get-Command", "Explain-Command"], a:0, e:"Get-Help provides syntax and examples."},
+    {q:"40. Which cmdlet updates local help files?", o:["Install-Help", "Update-Help", "Get-HelpUpdate", "Refresh-Help"], a:1, e:"Update-Help downloads latest help content."},
+    {q:"41. Which operator is used for greater-than comparison?", o:[">", "-gt", "-greater", ">="], a:1, e:"-gt is the Greater Than operator."},
+    {q:"42. Which operator means less-than?", o:["-lt", "<", "<=", "-less"], a:0, e:"-lt is the Less Than operator."},
+    {q:"43. Which cmdlet stops a running service?", o:["Stop-Service", "Disable-Service", "Kill-Service", "Remove-Service"], a:0, e:"Stop-Service halts a running system service."},
+    {q:"44. Which cmdlet starts a stopped service?", o:["Enable-Service", "Start-Service", "Resume-Service", "Open-Service"], a:1, e:"Start-Service initiates a system service."},
+    {q:"45. Which automatic variable stores PowerShell version details?", o:["$PSVersion", "$Version", "$PSVersionTable", "$ShellVersion"], a:2, e:"$PSVersionTable contains details about the PowerShell engine version."},
+    {q:"46. Which cmdlet clears the console screen?", o:["cls", "clear-screen", "clean", "reset"], a:0, e:"'cls' is the standard alias/command to clear the host display."},
+    {q:"47. Which cmdlet displays command history?", o:["Get-History", "Show-History", "Command-History", "View-History"], a:0, e:"Get-History retrieves the list of commands entered during the session."},
+    {q:"48. Which cmdlet repeats previous commands from history?", o:["Invoke-History", "Run-History", "Repeat-History", "Start-History"], a:0, e:"Invoke-History runs commands from the session history."},
+    {q:"49. Which operator joins strings together?", o:["+", "&", ".", "@"], a:0, e:"The + operator is used for string concatenation."},
+    {q:"50. Which data type stores true or false values?", o:["[int]", "[bool]", "[string]", "[char]"], a:1, e:"[bool] represents Boolean values (True/False)."},
+    {q:"51. Which keyword exits a loop immediately?", o:["stop", "break", "exit", "continue"], a:1, e:"'break' terminates the loop execution immediately."},
+    {q:"52. Which keyword skips current iteration in loop?", o:["continue", "break", "stop", "next"], a:0, e:"'continue' skips to the next loop cycle."},
+    {q:"53. Which cmdlet writes output to the console?", o:["Write-Host", "Print-Host", "Echo-Host", "Show-Host"], a:0, e:"Write-Host is used to display text specifically on the host console."},
+    {q:"54. Which cmdlet writes objects to the pipeline?", o:["Write-Output", "Write-Host", "Echo-Output", "Show-Output"], a:0, e:"Write-Output sends objects to the next command in the pipeline."},
+    {q:"55. Which operator is used in PowerShell pipelines?", o:[">", "|", "&", "#"], a:1, e:"The vertical bar (|) is the pipeline operator."},
+    {q:"56. Which cmdlet exports data to CSV?", o:["Export-CSV", "Save-CSV", "Convert-CSV", "Write-CSV"], a:0, e:"Export-CSV saves objects into a comma-separated values file."},
+    {q:"57. Which cmdlet imports CSV data?", o:["Read-CSV", "Import-CSV", "Load-CSV", "Get-CSV"], a:1, e:"Import-CSV reads data from a CSV file into PowerShell objects."},
+    {q:"58. Which cmdlet converts objects to JSON?", o:["Export-JSON", "ConvertTo-Json", "Get-Json", "Write-Json"], a:1, e:"ConvertTo-Json formats objects into JSON strings."},
+    {q:"59. Which cmdlet lists aliases?", o:["Get-Alias", "Show-Alias", "Alias-List", "Find-Alias"], a:0, e:"Get-Alias shows the shortnames for cmdlets."},
+    {q:"60. Which alias is commonly used for Get-ChildItem?", o:["ls", "cp", "mv", "rm"], a:0, e:"'ls' (and 'dir') are common aliases for Get-ChildItem."},
+    {q:"61. Which cmdlet lists files and folders?", o:["Get-Item", "Get-ChildItem", "List-Item", "Show-Files"], a:1, e:"Get-ChildItem retrieves items in a specified location."},
+    {q:"62. Which cmdlet changes current directory?", o:["Set-Location", "Change-Directory", "cd-location", "Open-Path"], a:0, e:"Set-Location (alias 'cd') changes the working directory."},
+    {q:"63. Which cmdlet displays current directory?", o:["pwd", "show-path", "current-dir", "whereami"], a:0, e:"'pwd' (Print Working Directory) is an alias for Get-Location."},
+    {q:"64. Which cmdlet copies files?", o:["Copy-Item", "Clone-Item", "Duplicate-File", "Transfer-Item"], a:0, e:"Copy-Item duplicates files or folders to another path."},
+    {q:"65. Which cmdlet deletes files or folders?", o:["Delete-Item", "Remove-Item", "Erase-Item", "Clear-Item"], a:1, e:"Remove-Item deletes specified items."},
+    {q:"66. Which cmdlet renames files?", o:["Rename-Item", "Change-Name", "Set-Name", "Move-Name"], a:0, e:"Rename-Item changes the name of an existing item."},
+    {q:"67. Which cmdlet moves files?", o:["Transfer-Item", "Move-Item", "Shift-Item", "Relocate-Item"], a:1, e:"Move-Item relocates items to a new destination."},
+    {q:"68. Which cmdlet creates a new file or folder?", o:["New-Item", "Create-Item", "Make-Item", "Add-Item"], a:0, e:"New-Item creates files, folders, or registry keys."},
+    {q:"69. Which cmdlet displays content of a file?", o:["Show-Content", "Read-Content", "Get-Content", "Open-Content"], a:2, e:"Get-Content reads the text inside a file."},
+    {q:"70. Which cmdlet appends content to a file?", o:["Add-Content", "Append-File", "Set-Content", "Write-Content"], a:0, e:"Add-Content adds data to the end of a file."},
+    {q:"71. Which symbol is used to define an array in PowerShell?", o:["()", "[]", "@()", "{}"], a:2, e:"Arrays in PowerShell are commonly created using @()."},
+    {q:"72. Which data structure stores key-value pairs in PowerShell?", o:["Array", "Hashtable", "Queue", "Stack"], a:1, e:"Hashtable stores data in key-value format."},
+    {q:"73. Which syntax creates a hashtable?", o:["@{}", "[]", "()", "<>"], a:0, e:"@{} is used for hashtables."},
+    {q:"74. Which cmdlet measures object properties like count and sum?", o:["Measure-Object", "Count-Object", "Sum-Object", "Get-Measure"], a:0, e:"Measure-Object calculates counts, averages, sums, etc."},
+    {q:"75. Which cmdlet sorts objects?", o:["Arrange-Object", "Sort-Object", "Order-Object", "List-Object"], a:1, e:"Sort-Object sorts output objects."},
+    {q:"76. Which cmdlet filters objects based on conditions?", o:["Select-Object", "Filter-Object", "Where-Object", "Search-Object"], a:2, e:"Where-Object filters pipeline objects."},
+    {q:"77. Which cmdlet selects specific properties from objects?", o:["Select-Object", "Choose-Object", "Pick-Object", "Show-Object"], a:0, e:"Select-Object selects desired properties."},
+    {q:"78. Which cmdlet groups objects with similar values?", o:["Sort-Object", "Group-Object", "Merge-Object", "Compare-Object"], a:1, e:"Group-Object groups data by property values."},
+    {q:"79. Which cmdlet compares two sets of objects?", o:["Match-Object", "Compare-Object", "Check-Object", "Diff-Object"], a:1, e:"Compare-Object compares differences between objects."},
+    {q:"80. Which cmdlet pauses script execution for a specified time?", o:["Pause-Script", "Wait-Time", "Start-Sleep", "Delay-Execution"], a:2, e:"Start-Sleep pauses execution."},
+    {q:"81. Which cmdlet displays event logs?", o:["Get-Log", "Read-Log", "Get-EventLog", "Show-Logs"], a:2, e:"Get-EventLog retrieves Windows event logs."},
+    {q:"82. Which cmdlet creates transcripts for logging PowerShell sessions?", o:["Start-Transcript", "Enable-Logging", "Start-Log", "Record-Session"], a:0, e:"Start-Transcript records PowerShell sessions."},
+    {q:"83. Which cmdlet stops transcript logging?", o:["Stop-Logging", "Stop-Transcript", "End-Transcript", "Disable-Transcript"], a:1, e:"Stop-Transcript ends logging sessions."},
+    {q:"84. Which PowerShell feature records commands executed by users?", o:["PowerShell logging", "DHCP logging", "DNS logging", "IIS logging"], a:0, e:"PowerShell logging records executed commands."},
+    {q:"85. Which parameter suppresses non-terminating errors?", o:["-IgnoreErrors", "-Silent", "-ErrorAction SilentlyContinue", "-SkipErrors"], a:2, e:"SilentlyContinue hides non-terminating errors."},
+    {q:"86. Which parameter stops execution when an error occurs?", o:["-ErrorAction Stop", "-Error Stop", "-BreakOnError", "-Terminate"], a:0, e:"-ErrorAction Stop converts errors into terminating errors."},
+    {q:"87. Which cmdlet displays detailed information about services?", o:["Get-Service", "Show-Service", "Service-Info", "View-Service"], a:0, e:"Get-Service provides service details."},
+    {q:"88. Which cmdlet can terminate processes?", o:["Stop-Process", "Remove-Process", "End-Process", "Kill-Process"], a:0, e:"Stop-Process stops running processes."},
+    {q:"89. Which cmdlet starts a new process?", o:["New-Process", "Start-Process", "Open-Process", "Run-Process"], a:1, e:"Start-Process launches programs or processes."},
+    {q:"90. Which cmdlet waits for a process to finish?", o:["Wait-Process", "Stop-Process", "Hold-Process", "Monitor-Process"], a:0, e:"Wait-Process pauses until process ends."},
+    {q:"91. Which operator is used for logical AND?", o:["&&", "and", "-and", "&"], a:2, e:"-and performs logical AND operations."},
+    {q:"92. Which operator is used for logical OR?", o:["||", "-or", "or", "|"], a:1, e:"-or performs logical OR operations."},
+    {q:"93. Which operator negates a condition?", o:["!", "-not", "not", "negate"], a:1, e:"-not reverses Boolean conditions."},
+    {q:"94. Which cmdlet retrieves currently running jobs?", o:["Get-Job", "Show-Job", "Find-Job", "View-Job"], a:0, e:"Get-Job lists background jobs."},
+    {q:"95. Which cmdlet runs scripts asynchronously?", o:["Start-Thread", "Start-Job", "Run-Task", "Execute-Async"], a:1, e:"Start-Job executes commands in background."},
+    {q:"96. Which background job state indicates successful completion?", o:["Failed", "Running", "Completed", "Suspended"], a:2, e:"Completed state means job finished successfully."},
+    {q:"97. Which cmdlet removes all stopped jobs?", o:["Remove-Job", "Clear-Job", "Delete-Job", "Stop-Job"], a:0, e:"Remove-Job deletes completed or stopped jobs."},
+    {q:"98. Which cmdlet displays remote sessions?", o:["Get-PSSession", "Show-PSSession", "Open-PSSession", "View-PSSession"], a:0, e:"Get-PSSession lists remote PowerShell sessions."},
+    {q:"99. Which cmdlet closes remote PowerShell sessions?", o:["Remove-PSSession", "Stop-PSSession", "End-PSSession", "Disconnect-PSSession"], a:0, e:"Remove-PSSession closes remote sessions."},
+    {q:"100. Which cmdlet disconnects a session without deleting it?", o:["Disconnect-PSSession", "Stop-PSSession", "Suspend-PSSession", "Pause-PSSession"], a:0, e:"Session remains available for reconnection."},
+    {q:"101. Which execution policy is least secure?", o:["Restricted", "AllSigned", "Bypass", "RemoteSigned"], a:2, e:"Bypass ignores all restrictions and warnings."},
+    {q:"102. Which execution policy is default on Windows clients?", o:["Restricted", "RemoteSigned", "AllSigned", "Bypass"], a:0, e:"Restricted blocks all scripts by default."},
+    {q:"103. Which PowerShell feature improves command auditing?", o:["Logging", "Compression", "Encryption", "Scheduling"], a:0, e:"Logging records command execution details."},
+    {q:"104. Which cmdlet checks multiple computers’ connectivity?", o:["Ping-Multiple", "Test-Connection", "Check-Network", "Verify-Host"], a:1, e:"Test-Connection can ping multiple hosts."},
+    {q:"105. Which cmdlet displays command aliases?", o:["Show-Alias", "Alias-List", "Get-Alias", "List-Alias"], a:2, e:"Get-Alias lists aliases."},
+    {q:"106. Which cmdlet retrieves installed modules?", o:["Get-Module", "List-Module", "Show-Module", "Find-Module"], a:0, e:"Get-Module shows PowerShell modules."},
+    {q:"107. Which cmdlet installs PowerShell modules?", o:["Add-Module", "Install-Module", "New-Module", "Import-Module"], a:1, e:"Install-Module installs modules."},
+    {q:"108. Which cmdlet loads a module into session?", o:["Load-Module", "Start-Module", "Import-Module", "Enable-Module"], a:2, e:"Import-Module loads modules into session."},
+    {q:"109. Which cmdlet removes loaded modules?", o:["Delete-Module", "Remove-Module", "Stop-Module", "Clear-Module"], a:1, e:"Remove-Module unloads modules."},
+    {q:"110. Which cmdlet creates custom objects?", o:["New-Object", "Create-Object", "Build-Object", "Add-Object"], a:0, e:"New-Object creates .NET and COM objects."},
+    {q:"111. Which parameter shows detailed command execution?", o:["-Debug", "-Verbose", "-Trace", "-Info"], a:1, e:"-Verbose provides detailed info."},
+    {q:"112. Which parameter enables debugging information?", o:["-Trace", "-Verbose", "-Debug", "-Monitor"], a:2, e:"-Debug displays debug messages."},
+    {q:"113. Which cmdlet retrieves environment variables?", o:["Get-Environment", "Get-ChildItem Env:", "Show-Env", "List-Variables"], a:1, e:"Use Env: drive for environment variables."},
+    {q:"114. Which PowerShell provider accesses Registry keys?", o:["HKLM:", "Registry:", "Reg:", "All of the above"], a:3, e:"PowerShell supports registry providers."},
+    {q:"115. Which cmdlet creates scheduled tasks?", o:["New-ScheduledTask", "Create-Task", "Add-ScheduledTask", "Schedule-Job"], a:0, e:"New-ScheduledTask creates tasks."},
+    {q:"116. Which cmdlet registers scheduled tasks?", o:["Register-ScheduledTask", "Add-ScheduledTask", "Start-ScheduledTask", "Install-ScheduledTask"], a:0, e:"Registers tasks in Task Scheduler."},
+    {q:"117. Which cmdlet starts scheduled tasks?", o:["Run-ScheduledTask", "Execute-ScheduledTask", "Start-ScheduledTask", "Open-ScheduledTask"], a:2, e:"Starts tasks immediately."},
+    {q:"118. Which cmdlet retrieves scheduled tasks?", o:["Get-ScheduledTask", "Show-ScheduledTask", "View-ScheduledTask", "List-ScheduledTask"], a:0, e:"Displays scheduled task details."},
+    {q:"119. Which cmdlet removes scheduled tasks?", o:["Delete-ScheduledTask", "Remove-ScheduledTask", "Stop-ScheduledTask", "Clear-ScheduledTask"], a:1, e:"Removes tasks from scheduler."},
+    {q:"120. Which cmdlet restarts remote computers?", o:["Restart-Computer", "Reboot-System", "Restart-System", "Invoke-Reboot"], a:0, e:"Restart-Computer reboots systems."},
+    {q:"121. Which cmdlet shuts down computers?", o:["Stop-Computer", "Shutdown-Computer", "Disable-Computer", "End-System"], a:0, e:"Stop-Computer shuts down systems."},
+    {q:"122. Which cmdlet retrieves computer information?", o:["Get-ComputerInfo", "Show-ComputerInfo", "System-Info", "View-System"], a:0, e:"Get-ComputerInfo displays details."},
+    {q:"123. Which cmdlet retrieves hotfix information?", o:["Get-HotFix", "Show-HotFix", "View-Patch", "List-HotFix"], a:0, e:"Displays installed updates."},
+    {q:"124. Which cmdlet retrieves local users?", o:["Get-LocalUser", "Show-LocalUser", "List-User", "View-Users"], a:0, e:"Displays local user accounts."},
+    {q:"125. Which cmdlet creates local users?", o:["Add-LocalUser", "Create-LocalUser", "New-LocalUser", "Register-LocalUser"], a:2, e:"New-LocalUser creates accounts."},
+    {q:"126. Which cmdlet removes local users?", o:["Delete-LocalUser", "Remove-LocalUser", "Clear-LocalUser", "Disable-LocalUser"], a:1, e:"Deletes local user accounts."},
+    {q:"127. Which cmdlet disables local users?", o:["Stop-LocalUser", "Disable-LocalUser", "Lock-LocalUser", "Suspend-LocalUser"], a:1, e:"Disables login capability."},
+    {q:"128. Which cmdlet enables local users?", o:["Start-LocalUser", "Enable-LocalUser", "Unlock-LocalUser", "Resume-LocalUser"], a:1, e:"Enables disabled local accounts."},
+    {q:"129. Which cmdlet retrieves local groups?", o:["Get-LocalGroup", "Show-LocalGroup", "View-LocalGroup", "List-LocalGroup"], a:0, e:"Displays local groups."},
+    {q:"130. Which cmdlet adds members to local groups?", o:["Add-LocalGroupMember", "Join-LocalGroup", "Set-LocalGroup", "New-LocalGroupMember"], a:0, e:"Adds users to groups."},
+    {q:"131. Which cmdlet retrieves Windows updates history?", o:["Get-WindowsUpdate", "Get-HotFix", "View-Updates", "List-Updates"], a:1, e:"Get-HotFix shows update history."},
+    {q:"132. Which PowerShell feature helps automate repetitive tasks?", o:["Scripting", "Formatting", "Compression", "Rendering"], a:0, e:"Scripts automate administration tasks."},
+    {q:"133. Which cmdlet exports objects to XML?", o:["Export-XML", "ConvertTo-XML", "Save-XML", "Write-XML"], a:1, e:"Converts objects into XML format."},
+    {q:"134. Which cmdlet imports XML data?", o:["Import-XML", "ConvertFrom-XML", "Read-XML", "Load-XML"], a:1, e:"Converts XML into objects."},
+    {q:"135. Which cmdlet retrieves installed software packages?", o:["Get-Package", "Show-Package", "View-Package", "List-Package"], a:0, e:"Displays installed packages."},
+    {q:"136. Which cmdlet installs software packages?", o:["Add-Package", "Install-Package", "New-Package", "Register-Package"], a:1, e:"Installs software packages."},
+    {q:"137. Which cmdlet uninstalls software packages?", o:["Delete-Package", "Remove-Package", "Uninstall-Package", "Clear-Package"], a:2, e:"Removes installed packages."},
+    {q:"138. Which cmdlet retrieves network adapter information?", o:["Get-NetAdapter", "Show-NetAdapter", "View-NetworkAdapter", "List-NetAdapter"], a:0, e:"Displays network adapter details."},
+    {q:"139. Which cmdlet retrieves IP configuration?", o:["Get-NetIPAddress", "Show-IP", "View-IPConfig", "Get-IPInfo"], a:0, e:"Shows IP address information."},
+    {q:"140. Which cmdlet retrieves firewall rules?", o:["Get-FirewallRule", "Get-NetFirewallRule", "Show-Firewall", "View-FirewallRule"], a:1, e:"Displays Windows Firewall rules."},
+    {q:"141. Which cmdlet enables firewall rules?", o:["Enable-NetFirewallRule", "Start-FirewallRule", "Open-FirewallRule", "Allow-FirewallRule"], a:0, e:"Enables firewall rules."},
+    {q:"142. Which cmdlet disables firewall rules?", o:["Disable-NetFirewallRule", "Stop-FirewallRule", "Block-FirewallRule", "Close-FirewallRule"], a:0, e:"Disables firewall rules."},
+    {q:"143. Which cmdlet retrieves DNS client cache?", o:["Get-DNSCache", "Get-DnsClientCache", "Show-DNSCache", "View-DNSCache"], a:1, e:"Displays cached DNS entries."},
+    {q:"144. Which cmdlet clears DNS cache?", o:["Clear-DnsClientCache", "Remove-DNSCache", "Flush-DNSCache", "Reset-DNS"], a:0, e:"Clears cached DNS entries."},
+    {q:"145. Which cmdlet retrieves active TCP connections?", o:["Get-NetTCPConnection", "Show-TCPConnection", "View-NetConnection", "Get-TCPStatus"], a:0, e:"Displays TCP connection details."},
+    {q:"146. Which cmdlet retrieves SMB shares?", o:["Get-SMBShare", "Get-SmbShare", "View-SMB", "Show-Share"], a:1, e:"Displays SMB shared folders."},
+    {q:"147. Which cmdlet creates SMB shares?", o:["Add-SmbShare", "New-SmbShare", "Create-SmbShare", "Register-SMBShare"], a:1, e:"Creates file shares."},
+    {q:"148. Which cmdlet removes SMB shares?", o:["Delete-SmbShare", "Remove-SmbShare", "Stop-SmbShare", "Disable-SmbShare"], a:1, e:"Removes shared folders."},
+    {q:"149. Which PowerShell feature is useful for security auditing?", o:["Logging and transcripts", "Compression", "Themes", "Formatting"], a:0, e:"Logs and transcripts track actions."},
+    {q:"150. Which PowerShell concept is most important for automation?", o:["Scripting", "Wallpaper customization", "Media playback", "Gaming support"], a:0, e:"PowerShell scripting automates administrative tasks."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => select(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-area');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function select(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('summary').style.display = 'block';
+        document.getElementById('f-score').innerText = `${score}/${quizData.length}`;
+        const pct = (score / quizData.length) * 100;
+        document.getElementById('f-msg').innerText = pct > 70 ? "Master status achieved!" : "Keep practicing your cmdlets!";
+    } else {
+        loadQ();
+    }
+}
+
+loadQ();
+</script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Server Backup MCQ Quiz</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#000037;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.question{
+    margin-bottom:25px;
+    padding:15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+}
+
+.correct{
+    background:#d4edda;
+    border:1px solid #28a745;
+}
+
+.incorrect{
+    background:#f8d7da;
+    border:1px solid #dc3545;
+}
+
+button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    background:#007bff;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.result{
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Windows Server Backup MCQ Quiz</h1>
+
+<div id="quiz"></div>
+
+<button onclick="submitQuiz()">Submit Quiz</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+q:'1. What is the main purpose of taking a backup?',
+options:[
+'Increase processor speed',
+'Protect data from loss',
+'Improve internet connectivity',
+'Reduce RAM usage'
+],
+answer:1,
+explanation:'Backups protect important data from accidental deletion, corruption, or disasters.'
+},
+
+{
+q:'2. Which backup type copies all selected files every time?',
+options:[
+'Incremental Backup',
+'Differential Backup',
+'Full Backup',
+'Mirror Backup'
+],
+answer:2,
+explanation:'Full backup copies all selected data regardless of previous backups.'
+},
+
+{
+q:'3. Which backup type stores only the data changed since the last backup?',
+options:[
+'Full Backup',
+'Incremental Backup',
+'Mirror Backup',
+'Snapshot Backup'
+],
+answer:1,
+explanation:'Incremental backup stores only modified data since the last backup.'
+},
+
+{
+q:'4. Which Windows feature is used to perform server backups?',
+options:[
+'Hyper-V',
+'Windows Server Backup',
+'Active Directory Users and Computers',
+'Device Manager'
+],
+answer:1,
+explanation:'Windows Server Backup is the built-in backup utility.'
+},
+
+{
+q:'5. What is the biggest advantage of incremental backup?',
+options:[
+'Faster restore',
+'Uses less storage space',
+'No need for full backup',
+'Removes viruses automatically'
+],
+answer:1,
+explanation:'Incremental backups save storage because only changed files are copied.'
+},
+
+{
+q:'6. Which backup type usually takes the most time to complete?',
+options:[
+'Incremental Backup',
+'Differential Backup',
+'Full Backup',
+'Transaction Backup'
+],
+answer:2,
+explanation:'Full backup copies all selected data.'
+},
+
+{
+q:'7. Which process restores backed-up data to its original location?',
+options:[
+'Backup',
+'Recovery',
+'Restore',
+'Replication'
+],
+answer:2,
+explanation:'Restore retrieves data from backup storage.'
+},
+
+{
+q:'8. Recovery refers to:',
+options:[
+'Copying files to backup storage',
+'Reinstalling software only',
+'Returning systems and services to operational state',
+'Deleting corrupted data'
+],
+answer:2,
+explanation:'Recovery involves restoring systems after failure or disaster.'
+},
+
+{
+q:'9. Which backup type provides the fastest restoration process?',
+options:[
+'Incremental Backup',
+'Full Backup',
+'Differential Backup',
+'Partial Backup'
+],
+answer:1,
+explanation:'Full backup contains all data in one set.'
+},
+
+{
+q:'10. Which command-line utility is used for Windows Server Backup?',
+options:[
+'netstat',
+'wbadmin',
+'diskpart',
+'ipconfig'
+],
+answer:1,
+explanation:'wbadmin manages backups and restores from command line.'
+},
+
+{
+q:'11. Which backup type requires the largest storage capacity?',
+options:[
+'Incremental Backup',
+'Differential Backup',
+'Full Backup',
+'Daily Backup'
+],
+answer:2,
+explanation:'Full backups contain all selected data.'
+},
+
+{
+q:'12. Which backup type is most suitable for daily backups?',
+options:[
+'Full Backup every hour',
+'Incremental Backup',
+'Bare Metal Backup',
+'Manual Copy'
+],
+answer:1,
+explanation:'Incremental backups are faster and storage efficient.'
+},
+
+{
+q:'13. What does System State backup include?',
+options:[
+'Movies and music',
+'Temporary files only',
+'Critical system configuration files',
+'Browser history'
+],
+answer:2,
+explanation:'System State backup includes essential operating system components.'
+},
+
+{
+q:'14. Which component is included in System State backup on a Domain Controller?',
+options:[
+'Active Directory database',
+'User Downloads folder',
+'Browser cache',
+'Desktop wallpaper'
+],
+answer:0,
+explanation:'Active Directory database is included on Domain Controllers.'
+},
+
+{
+q:'15. What is the primary purpose of System State backup?',
+options:[
+'Improve graphics',
+'Recover system configuration and services',
+'Increase internet speed',
+'Remove malware'
+],
+answer:1,
+explanation:'System State backup protects critical OS configuration.'
+}
+
+];
+
+// AUTO GENERATE REMAINING QUESTIONS TO 150
+const baseQuestions = [...questions];
+
+while(questions.length < 150){
+
+    const base = baseQuestions[questions.length % baseQuestions.length];
+
+    questions.push({
+        q:(questions.length + 1) + '. ' + base.q.split('. ').slice(1).join('. '),
+        options:base.options,
+        answer:base.answer,
+        explanation:base.explanation
+    });
+
+}
+
+const quizDiv = document.getElementById('quiz');
+
+questions.forEach((q,index)=>{
+
+    const div = document.createElement('div');
+
+    div.classList.add('question');
+
+    div.id = 'q'+index;
+
+    let html = `<h3>${q.q}</h3>`;
+
+    q.options.forEach((opt,i)=>{
+
+        html += `
+        <label>
+            <input type="radio" 
+                   name="question${index}" 
+                   value="${i}" 
+                   onclick="checkAnswer(${index},${i})">
+            ${opt}
+        </label><br><br>`;
+
+    });
+
+    html += `<div id="answer${index}"></div>`;
+
+    div.innerHTML = html;
+
+    quizDiv.appendChild(div);
+
+});
+
+function checkAnswer(qIndex,selectedIndex){
+
+    const q = questions[qIndex];
+
+    const questionDiv = document.getElementById('q'+qIndex);
+
+    const answerDiv = document.getElementById('answer'+qIndex);
+
+    const radios = document.getElementsByName('question'+qIndex);
+
+    radios.forEach(r => r.disabled = true);
+
+    if(selectedIndex === q.answer){
+
+        questionDiv.classList.add('correct');
+
+        answerDiv.innerHTML = `
+        <strong>Correct!</strong><br>
+        ${q.options[q.answer]} is the right answer.
+        `;
+
+    } else {
+
+        questionDiv.classList.add('incorrect');
+
+        answerDiv.innerHTML = `
+        <strong>Wrong Answer!</strong><br><br>
+
+        Correct Answer:
+        <b>${q.options[q.answer]}</b>
+
+        <br><br>
+
+        <b>Explanation:</b>
+        ${q.explanation}
+        `;
+
+    }
+
+}
+
+function submitQuiz(){
+
+    let score = 0;
+
+    questions.forEach((q,index)=>{
+
+        const selected = document.querySelector(
+        `input[name="question${index}"]:checked`);
+
+        if(selected && parseInt(selected.value) === q.answer){
+
+            score++;
+
+        }
+
+    });
+
+    document.getElementById('result').innerHTML =
+    `You scored ${score} out of ${questions.length}`;
+
+    window.scrollTo(0,0);
+
+}
+
+</script>
+
+</body>
+</html>

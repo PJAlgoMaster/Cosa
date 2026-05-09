@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Group Policy MCQ Quiz</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #000037;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #1e293b;
+    }
+
+    .question-card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .question {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #111827;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option {
+      padding: 12px;
+      border: 2px solid #d1d5db;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      background: #fff;
+    }
+
+    .option:hover {
+      background: #f1f5f9;
+    }
+
+    .correct {
+      background: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #166534;
+      font-weight: bold;
+    }
+
+    .wrong {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #991b1b;
+      font-weight: bold;
+    }
+
+    .disabled {
+      pointer-events: none;
+      opacity: 0.95;
+    }
+
+    .explanation {
+      margin-top: 15px;
+      padding: 12px;
+      border-left: 5px solid #2563eb;
+      background: #eff6ff;
+      border-radius: 6px;
+      display: none;
+    }
+
+    #submitBtn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    #submitBtn:hover {
+      background: #1d4ed8;
+    }
+
+    #result {
+      margin-top: 20px;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CDAC CCEE - Group Policy MCQ Quiz (100 Exam Questions)</h1>
+    <div style="background:#dbeafe; color:#1e3a8a; padding:12px; border-radius:10px; margin-bottom:20px; text-align:center; font-weight:bold;">
+      📘 Topics Covered: Group Policy Basics • IIS Web Server • Website Hosting • Virtual Directories • Application Pools • Authentication • IIS Hardening • Password Policy • Account Lockout • USB Restriction • Security Policies • Troubleshooting
+    </div>
+    <p style="text-align:center; margin-bottom:20px; color:#475569; font-size:16px;">
+      Instant answer checking • One click only • Detailed explanations • CDAC CCEE preparation
+    </p>
+
+    <div style="background:white; padding:15px; border-radius:10px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.1); text-align:center; font-size:18px; font-weight:bold;">
+      Progress: <span id="progress">0</span> / <span id="totalQuestions">65+</span> Questions Attempted
+    </div>
+
+    <div id="quiz"></div>
+
+    <button id="submitBtn">Submit Quiz</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const questions = [
+  {
+    question: "What is the main purpose of Group Policy?",
+    options: ["Manage printers", "Control user and computer settings", "Install Linux", "Create RAID"],
+    answer: 1,
+    explanation: "Group Policy centrally manages user and computer settings in Windows domains."
+  },
+  {
+    question: "Which policy is applied directly on a standalone computer?",
+    options: ["Domain Policy", "Forest Policy", "Local Policy", "DNS Policy"],
+    answer: 2,
+    explanation: "Local Policy is used for standalone systems without Active Directory."
+  },
+  {
+    question: "Which GPO is created automatically during domain creation?",
+    options: ["Custom GPO", "Default Domain Policy", "Firewall Policy", "USB Policy"],
+    answer: 1,
+    explanation: "Default Domain Policy is automatically created with the domain."
+  },
+  {
+    question: "Which policy helps prevent brute-force attacks?",
+    options: ["Wallpaper Policy", "USB Policy", "Account Lockout Policy", "Power Policy"],
+    answer: 2,
+    explanation: "Account lockout policies reduce brute-force attempts."
+  },
+  {
+    question: "Which tool is used to manage Group Policies?",
+    options: ["Disk Cleanup", "Group Policy Management Console", "Paint", "Task Manager"],
+    answer: 1,
+    explanation: "GPMC is the standard tool for managing GPOs."
+  },
+  {
+    question: "Weak Group Policies can lead to:",
+    options: ["Faster login", "Data leakage", "Better DNS", "Improved security"],
+    answer: 1,
+    explanation: "Weak GPOs can expose systems to data leaks and attacks."
+  },
+  {
+    question: "Which policy controls password complexity?",
+    options: ["Password Policy", "Audit Policy", "USB Policy", "Printer Policy"],
+    answer: 0,
+    explanation: "Password Policy defines password rules and complexity."
+  },
+  {
+    question: "Which setting can be disabled using GPO?",
+    options: ["Control Panel", "USB Ports", "Task Manager", "All of the above"],
+    answer: 3,
+    explanation: "Group Policy can restrict many Windows features."
+  },
+  {
+    question: "What does GPO stand for?",
+    options: ["General Policy Object", "Group Policy Object", "Global Policy Option", "Group Permission Object"],
+    answer: 1,
+    explanation: "GPO stands for Group Policy Object."
+  },
+  {
+    question: "Which service applies GPO settings to domain computers?",
+    options: ["DNS", "Active Directory", "IIS", "FTP"],
+    answer: 1,
+    explanation: "Active Directory distributes GPOs across the domain."
+  },
+
+  // Unique Questions 11-100
+  {
+    question: "Which command displays Resultant Set of Policy?",
+    options: ["rsop.msc", "gpupdate", "services.msc", "eventvwr"],
+    answer: 0,
+    explanation: "rsop.msc displays the applied Group Policies on a system."
+  },
+  {
+    question: "Which policy controls password expiration?",
+    options: ["Audit Policy", "Password Policy", "USB Policy", "DNS Policy"],
+    answer: 1,
+    explanation: "Password Policy controls password expiration settings."
+  },
+  {
+    question: "Which policy setting blocks access to Registry Editor?",
+    options: ["Administrative Templates", "DHCP", "DNS", "Firewall"],
+    answer: 0,
+    explanation: "Administrative Templates can restrict Registry Editor access."
+  },
+  {
+    question: "Which feature allows inheritance blocking in GPO?",
+    options: ["Block Inheritance", "DFS", "NTFS", "Loopback"],
+    answer: 0,
+    explanation: "Block Inheritance prevents parent GPOs from applying."
+  },
+  {
+    question: "Which policy is best for restricting USB storage?",
+    options: ["Device Restriction Policy", "Wallpaper Policy", "NTP Policy", "RAID Policy"],
+    answer: 0,
+    explanation: "Device Restriction Policies help disable USB storage devices."
+  },
+  {
+    question: "What is the purpose of Loopback Processing?",
+    options: ["Apply user settings based on computer", "Restart server", "Configure RAID", "Update BIOS"],
+    answer: 0,
+    explanation: "Loopback processing applies user policies based on the computer object."
+  },
+  {
+    question: "Which GPO setting can disable Command Prompt?",
+    options: ["Administrative Templates", "IIS", "DHCP", "DNS"],
+    answer: 0,
+    explanation: "Administrative Templates can restrict CMD access."
+  },
+  {
+    question: "Which GPO section contains software installation settings?",
+    options: ["Software Settings", "Security Settings", "Preferences", "Control Panel"],
+    answer: 0,
+    explanation: "Software Settings allow centralized software deployment."
+  },
+  {
+    question: "Which policy helps audit login attempts?",
+    options: ["Audit Policy", "Password Policy", "USB Policy", "VPN Policy"],
+    answer: 0,
+    explanation: "Audit Policies track successful and failed login attempts."
+  },
+  {
+    question: "Which tool edits Local Group Policy?",
+    options: ["gpedit.msc", "services.msc", "taskmgr", "diskmgmt.msc"],
+    answer: 0,
+    explanation: "gpedit.msc opens the Local Group Policy Editor."
+  },
+  {
+    question: "Which GPO processing order is correct?",
+    options: ["Local, Site, Domain, OU", "OU, Domain, Site, Local", "Site, Local, OU, Domain", "Domain, Local, OU, Site"],
+    answer: 0,
+    explanation: "GPOs are processed in LSDOU order: Local, Site, Domain, OU."
+  },
+  {
+    question: "Which setting prevents users from changing desktop wallpaper?",
+    options: ["Administrative Templates", "DNS", "DHCP", "IIS"],
+    answer: 0,
+    explanation: "Administrative Templates can lock desktop personalization settings."
+  },
+  {
+    question: "Which policy should configure minimum password length?",
+    options: ["Password Policy", "Audit Policy", "User Policy", "Backup Policy"],
+    answer: 0,
+    explanation: "Password Policy defines minimum password length requirements."
+  },
+  {
+    question: "Which feature forces a GPO to apply even with conflicts?",
+    options: ["Enforced", "Blocked", "Loopback", "Replication"],
+    answer: 0,
+    explanation: "Enforced GPOs override conflicting child policies."
+  },
+  {
+    question: "What is SYSVOL used for in Group Policy?",
+    options: ["Store GPO files", "Store IIS logs", "Store drivers", "Store backups"],
+    answer: 0,
+    explanation: "SYSVOL stores Group Policy templates and scripts."
+  },
+  {
+    question: "Which policy reduces risk of unauthorized software installation?",
+    options: ["Software Restriction Policy", "DNS Policy", "FTP Policy", "NTP Policy"],
+    answer: 0,
+    explanation: "Software Restriction Policies limit application execution."
+  },
+  {
+    question: "Which command checks applied policies from command line?",
+    options: ["gpresult", "ping", "mkdir", "sfc"],
+    answer: 0,
+    explanation: "gpresult displays applied Group Policy information."
+  },
+  {
+    question: "Which setting improves IIS security?",
+    options: ["Disable directory browsing", "Enable guest access", "Open all ports", "Disable firewall"],
+    answer: 0,
+    explanation: "Disabling directory browsing prevents file exposure."
+  },
+  {
+    question: "Which GPO can disable Task Manager?",
+    options: ["Administrative Templates", "Disk Policy", "RAID Policy", "DHCP Policy"],
+    answer: 0,
+    explanation: "Administrative Templates include Task Manager restrictions."
+  },
+  {
+    question: "Which policy is applied first in Windows?",
+    options: ["Local Policy", "OU Policy", "Domain Policy", "Site Policy"],
+    answer: 0,
+    explanation: "Local Policy is processed before Site, Domain, and OU policies."
+  }
+
+    ,{
+    question: "Which policy controls account lockout duration?",
+    options: ["Password Policy", "Account Lockout Policy", "Audit Policy", "Firewall Policy"],
+    answer: 1,
+    explanation: "Account Lockout Policy defines how long an account remains locked."
+  },
+  {
+    question: "Which GPO section contains security-related settings?",
+    options: ["Security Settings", "Desktop Settings", "Printer Settings", "Display Settings"],
+    answer: 0,
+    explanation: "Security Settings contains password, audit, and user rights configurations."
+  },
+  {
+    question: "Which policy can prevent users from accessing Control Panel?",
+    options: ["Administrative Templates", "DNS Policy", "Network Policy", "DHCP Policy"],
+    answer: 0,
+    explanation: "Administrative Templates can restrict Control Panel access."
+  },
+  {
+    question: "Which command refreshes Group Policy immediately?",
+    options: ["gpupdate /force", "ipconfig", "netstat", "shutdown"],
+    answer: 0,
+    explanation: "gpupdate /force refreshes policies instantly."
+  },
+  {
+    question: "Which policy setting controls failed login attempts before lockout?",
+    options: ["Password History", "Account Lockout Threshold", "Audit Log", "USB Restriction"],
+    answer: 1,
+    explanation: "Account Lockout Threshold defines failed attempts allowed before locking."
+  },
+  {
+    question: "What is the default refresh interval for Group Policy on clients?",
+    options: ["90 minutes", "10 minutes", "1 minute", "24 hours"],
+    answer: 0,
+    explanation: "By default, client Group Policy refreshes every 90 minutes."
+  },
+  {
+    question: "Which GPO feature prevents child OUs from inheriting policies?",
+    options: ["Block Inheritance", "Enforce", "Loopback", "Replication"],
+    answer: 0,
+    explanation: "Block Inheritance stops inherited policies from parent containers."
+  },
+  {
+    question: "Which policy setting helps track user activities?",
+    options: ["Audit Policy", "Password Policy", "DNS Policy", "DHCP Policy"],
+    answer: 0,
+    explanation: "Audit Policies record security-related activities."
+  },
+  {
+    question: "Which feature ensures stronger passwords are used?",
+    options: ["Password Complexity", "Guest Account", "Auto Login", "Directory Browsing"],
+    answer: 0,
+    explanation: "Password complexity requires stronger passwords."
+  },
+  {
+    question: "Which setting disables USB removable drives?",
+    options: ["Device Installation Restrictions", "Wallpaper Restriction", "DFS", "NTP"],
+    answer: 0,
+    explanation: "Device Installation Restrictions can block USB devices."
+  },
+  {
+    question: "Which MMC snap-in is used for Local Policy configuration?",
+    options: ["gpedit.msc", "devmgmt.msc", "diskmgmt.msc", "services.msc"],
+    answer: 0,
+    explanation: "gpedit.msc opens Local Group Policy Editor."
+  },
+  {
+    question: "Which policy can restrict software execution?",
+    options: ["Software Restriction Policy", "Wallpaper Policy", "DHCP Policy", "FTP Policy"],
+    answer: 0,
+    explanation: "Software Restriction Policies control application execution."
+  },
+  {
+    question: "Which policy affects all users in a domain?",
+    options: ["Default Domain Policy", "Local Policy", "Guest Policy", "Loopback Policy"],
+    answer: 0,
+    explanation: "Default Domain Policy applies across the domain."
+  },
+  {
+    question: "Which policy helps prevent unauthorized access to CMD?",
+    options: ["Administrative Templates", "DNS", "DHCP", "FTP"],
+    answer: 0,
+    explanation: "Administrative Templates can disable Command Prompt access."
+  },
+  {
+    question: "Which policy is useful for kiosk systems?",
+    options: ["Loopback Processing", "DHCP Scope", "DNS Forwarder", "NAT"],
+    answer: 0,
+    explanation: "Loopback Processing applies user policies based on the computer."
+  },
+  {
+    question: "Which feature deploys applications through GPO?",
+    options: ["Software Installation", "DFS", "FTP", "VPN"],
+    answer: 0,
+    explanation: "Software Installation allows centralized deployment of applications."
+  },
+  {
+    question: "Which policy can disable access to Taskbar settings?",
+    options: ["Administrative Templates", "NLB", "DNS", "RAID"],
+    answer: 0,
+    explanation: "Administrative Templates control desktop and taskbar settings."
+  },
+  {
+    question: "Which policy controls user rights assignments?",
+    options: ["Security Settings", "Wallpaper Policy", "USB Policy", "DHCP Policy"],
+    answer: 0,
+    explanation: "Security Settings manages user rights and permissions."
+  },
+  {
+    question: "Which GPO can disable Windows Store access?",
+    options: ["Administrative Templates", "FTP", "SMTP", "DNS"],
+    answer: 0,
+    explanation: "Administrative Templates can disable Microsoft Store access."
+  },
+  {
+    question: "Which policy can enforce screen lock after inactivity?",
+    options: ["Screen Saver Policy", "DNS Policy", "DHCP Policy", "IIS Policy"],
+    answer: 0,
+    explanation: "Screen Saver policies can force automatic screen locking."
+  },
+  {
+    question: "Which policy can restrict access to drives in File Explorer?",
+    options: ["Administrative Templates", "VPN Policy", "DNS Policy", "FTP Policy"],
+    answer: 0,
+    explanation: "Administrative Templates can hide or restrict drive access."
+  },
+  {
+    question: "Which GPO option links policies to Organizational Units?",
+    options: ["Link Existing GPO", "Backup GPO", "Delete GPO", "Export GPO"],
+    answer: 0,
+    explanation: "GPOs are linked to OUs using Link Existing GPO."
+  },
+  {
+    question: "Which policy should be configured to prevent weak passwords?",
+    options: ["Password Complexity", "Guest Access", "Auto Login", "Remote Shutdown"],
+    answer: 0,
+    explanation: "Password Complexity prevents weak password usage."
+  },
+  {
+    question: "Which GPO can disable Control Panel for users?",
+    options: ["Administrative Templates", "Disk Cleanup", "Task Scheduler", "IIS"],
+    answer: 0,
+    explanation: "Administrative Templates can disable Control Panel access."
+  },
+  {
+    question: "Which feature applies policies to selected users only?",
+    options: ["Security Filtering", "DFS", "NAT", "RAID"],
+    answer: 0,
+    explanation: "Security Filtering limits GPO application to selected users/groups."
+  },
+  {
+    question: "Which setting is best to secure IIS web servers?",
+    options: ["Disable anonymous access", "Enable guest login", "Disable firewall", "Open all ports"],
+    answer: 0,
+    explanation: "Disabling anonymous access improves IIS security."
+  },
+  {
+    question: "Which policy manages login banners?",
+    options: ["Security Options", "USB Policy", "RAID Policy", "NTP Policy"],
+    answer: 0,
+    explanation: "Security Options contain login banner settings."
+  },
+  {
+    question: "Which command displays detailed GPO application results?",
+    options: ["gpresult /r", "dir", "ping", "mkdir"],
+    answer: 0,
+    explanation: "gpresult /r shows applied Group Policies."
+  },
+  {
+    question: "Which policy setting disables removable storage access?",
+    options: ["Removable Storage Access", "Wallpaper Policy", "DNS Policy", "FTP Policy"],
+    answer: 0,
+    explanation: "Removable Storage Access policies can disable USB devices."
+  },
+  {
+    question: "Which policy can prevent users from changing system time?",
+    options: ["User Rights Assignment", "Wallpaper Policy", "NTP Policy", "Printer Policy"],
+    answer: 0,
+    explanation: "User Rights Assignment controls privileges like changing system time."
+  },
+  {
+    question: "Which policy is used to deploy startup scripts?",
+    options: ["Scripts Policy", "DHCP Policy", "RAID Policy", "DNS Policy"],
+    answer: 0,
+    explanation: "Scripts Policy can run startup and logon scripts."
+  },
+  {
+    question: "Which policy can block access to Settings app?",
+    options: ["Administrative Templates", "FTP", "DHCP", "DNS"],
+    answer: 0,
+    explanation: "Administrative Templates can restrict Settings access."
+  },
+  {
+    question: "Which policy controls account lockout reset time?",
+    options: ["Account Lockout Policy", "Password History", "Wallpaper Policy", "USB Policy"],
+    answer: 0,
+    explanation: "Account Lockout Policy defines reset timing."
+  },
+  {
+    question: "Which policy improves workstation security?",
+    options: ["Disable guest account", "Enable anonymous access", "Disable antivirus", "Open firewall"],
+    answer: 0,
+    explanation: "Disabling guest accounts improves workstation security."
+  },
+  {
+    question: "Which policy controls desktop restrictions?",
+    options: ["Administrative Templates", "DNS", "DHCP", "RAID"],
+    answer: 0,
+    explanation: "Administrative Templates manage desktop restrictions."
+  },
+  {
+    question: "Which GPO setting can disable Run command?",
+    options: ["Administrative Templates", "IIS", "DNS", "FTP"],
+    answer: 0,
+    explanation: "Administrative Templates can remove Run access."
+  },
+  {
+    question: "Which GPO helps protect against unauthorized USB use?",
+    options: ["Device Installation Restrictions", "DNS Policy", "DHCP Policy", "Wallpaper Policy"],
+    answer: 0,
+    explanation: "Device restrictions help secure endpoints from USB threats."
+  },
+  {
+    question: "Which setting controls password reuse prevention?",
+    options: ["Password History", "Audit Policy", "USB Policy", "NTP Policy"],
+    answer: 0,
+    explanation: "Password History prevents users from reusing old passwords."
+  },
+  {
+    question: "Which policy can force automatic Windows updates?",
+    options: ["Windows Update Policy", "Wallpaper Policy", "FTP Policy", "DNS Policy"],
+    answer: 0,
+    explanation: "Windows Update Policy manages automatic updates."
+  },
+  {
+    question: "Which policy improves audit tracking?",
+    options: ["Advanced Audit Policy", "Wallpaper Policy", "USB Policy", "Printer Policy"],
+    answer: 0,
+    explanation: "Advanced Audit Policies provide detailed security logging."
+  },
+  {
+    question: "Which policy can hide specified drives from users?",
+    options: ["Administrative Templates", "FTP", "DNS", "NTP"],
+    answer: 0,
+    explanation: "Administrative Templates can hide selected drives."
+  },
+  {
+    question: "Which GPO processing order is correct?",
+    options: ["LSDOU", "OLDUS", "DLOSU", "ULDSO"],
+    answer: 0,
+    explanation: "Policies process in Local, Site, Domain, OU order."
+  },
+  {
+    question: "Which policy helps prevent data leakage through USB?",
+    options: ["Removable Storage Access", "DNS Policy", "FTP Policy", "DHCP Policy"],
+    answer: 0,
+    explanation: "Removable Storage policies help prevent data theft."
+  },
+  {
+    question: "Which feature forces inheritance of a policy?",
+    options: ["Enforced", "Blocked", "Disabled", "Loopback"],
+    answer: 0,
+    explanation: "Enforced ensures GPO settings cannot be overridden."
+  },{
+    question: "Which policy is commonly used to secure IIS servers?",
+    options: ["Disable directory browsing", "Enable guest login", "Disable firewall", "Open all ports"],
+    answer: 0,
+    explanation: "Disabling directory browsing prevents unauthorized file viewing."
+  }
+  ,{
+    question: "What does IIS stand for?",
+    options: ["Internet Information Services", "Internal Internet Service", "Integrated Information System", "Internet Installation Service"],
+    answer: 0,
+    explanation: "IIS stands for Internet Information Services."
+  },
+  {
+    question: "Which service is used to host websites on Windows Server?",
+    options: ["Apache", "IIS", "FTP", "NFS"],
+    answer: 1,
+    explanation: "IIS is Microsoft's web server platform."
+  },
+  {
+    question: "Which IIS component isolates web applications?",
+    options: ["Application Pool", "Binding", "DNS", "FTP"],
+    answer: 0,
+    explanation: "Application Pools isolate applications for stability and security."
+  },
+  {
+    question: "Which IIS feature maps a physical folder to a URL path?",
+    options: ["Binding", "Virtual Directory", "SSL", "NAT"],
+    answer: 1,
+    explanation: "Virtual Directories map physical folders into website paths."
+  },
+  {
+    question: "Which port is used by default for HTTP?",
+    options: ["21", "25", "80", "443"],
+    answer: 2,
+    explanation: "HTTP uses port 80 by default."
+  },
+  {
+    question: "Which port is used by default for HTTPS?",
+    options: ["22", "80", "443", "3389"],
+    answer: 2,
+    explanation: "HTTPS uses port 443."
+  },
+  {
+    question: "Which IIS setting controls hostname and port configuration?",
+    options: ["Binding", "Application Pool", "FTP", "Virtual Directory"],
+    answer: 0,
+    explanation: "Bindings define hostname, port, and protocol settings."
+  },
+  {
+    question: "Which IIS feature can expose sensitive files if enabled?",
+    options: ["Application Pool", "Directory Browsing", "SSL", "FTP"],
+    answer: 1,
+    explanation: "Directory Browsing can expose files and folders publicly."
+  },
+  {
+    question: "Which authentication method allows users without credentials?",
+    options: ["Windows Authentication", "Basic Authentication", "Anonymous Authentication", "Digest Authentication"],
+    answer: 2,
+    explanation: "Anonymous Authentication allows access without login."
+  },
+  {
+    question: "Which IIS authentication integrates with Active Directory?",
+    options: ["Anonymous", "Windows Authentication", "Basic", "FTP"],
+    answer: 1,
+    explanation: "Windows Authentication integrates with AD."
+  },
+  {
+    question: "Which PowerShell command installs IIS?",
+    options: ["Install-WindowsFeature Web-Server", "yum install iis", "apt install apache", "iis-start"],
+    answer: 0,
+    explanation: "Install-WindowsFeature Web-Server installs IIS."
+  },
+  {
+    question: "Which practice improves IIS security?",
+    options: ["Disable unused modules", "Enable guest access", "Disable firewall", "Open all ports"],
+    answer: 0,
+    explanation: "Removing unused modules reduces attack surface."
+  },
+  {
+    question: "Which risk occurs due to weak IIS authentication?",
+    options: ["Unauthorized access", "Faster speed", "RAID failure", "Better backup"],
+    answer: 0,
+    explanation: "Weak authentication may allow attackers to access systems."
+  },
+  {
+    question: "Which IIS feature allows multiple websites on one server?",
+    options: ["Bindings", "DNS", "DHCP", "RAID"],
+    answer: 0,
+    explanation: "Bindings allow multiple websites using different hostnames and ports."
+  },
+  {
+    question: "Which IIS log helps monitor web traffic?",
+    options: ["IIS Access Log", "DNS Log", "RAID Log", "DHCP Log"],
+    answer: 0,
+    explanation: "IIS Access Logs record website requests and traffic."
+  },
+  {
+    question: "Which security step prevents directory listing attacks?",
+    options: ["Disable Directory Browsing", "Enable Guest Access", "Disable Firewall", "Open All Ports"],
+    answer: 0,
+    explanation: "Disabling Directory Browsing hides internal files from users."
+  },
+  {
+    question: "Which IIS component handles incoming web requests?",
+    options: ["Worker Process", "DHCP", "DNS", "FTP"],
+    answer: 0,
+    explanation: "Worker Process (w3wp.exe) handles IIS web application requests."
+  },
+  {
+    question: "Which file contains default IIS homepage content?",
+    options: ["index.html", "default.aspx", "home.php", "iis.html"],
+    answer: 1,
+    explanation: "default.aspx is commonly used as the default IIS page."
+  },
+  {
+    question: "Which protocol secures IIS web traffic using encryption?",
+    options: ["HTTP", "FTP", "HTTPS", "SMTP"],
+    answer: 2,
+    explanation: "HTTPS encrypts communication using SSL/TLS certificates."
+  },
+  {
+    question: "Which IIS setting maps a website to a specific IP and port?",
+    options: ["Bindings", "Authentication", "Compression", "Caching"],
+    answer: 0,
+    explanation: "Bindings define website IP address, port, and hostname."
+  },
+  {
+    question: "Which IIS authentication method sends credentials in plain text if SSL is not used?",
+    options: ["Windows Authentication", "Basic Authentication", "Anonymous Authentication", "Digest Authentication"],
+    answer: 1,
+    explanation: "Basic Authentication transmits credentials in base64 encoding and should use SSL."
+  },
+  {
+    question: "Which feature helps isolate multiple applications in IIS?",
+    options: ["Application Pools", "Virtual Memory", "DFS", "FTP"],
+    answer: 0,
+    explanation: "Application Pools isolate applications to improve reliability and security."
+  },
+  {
+    question: "Which command opens IIS Manager?",
+    options: ["inetmgr", "iisstart", "gpedit", "taskmgr"],
+    answer: 0,
+    explanation: "inetmgr command opens Internet Information Services Manager."
+  },
+  {
+    question: "Which IIS feature improves website performance by reducing bandwidth usage?",
+    options: ["Compression", "DNS", "DHCP", "NAT"],
+    answer: 0,
+    explanation: "Compression reduces website response size and improves speed."
+  },
+  {
+    question: "Which risk exists if anonymous authentication is enabled unnecessarily?",
+    options: ["Unauthorized access", "Improved security", "Better encryption", "Automatic backups"],
+    answer: 0,
+    explanation: "Anonymous access can expose restricted content to unauthorized users."
+  },
+  {
+    question: "Which IIS feature allows hosting multiple sites using different hostnames?",
+    options: ["Host Headers", "DHCP", "DFS", "RAID"],
+    answer: 0,
+    explanation: "Host Headers allow multiple websites on a single IP address."
+  },
+  {
+    question: "Which IIS security best practice hides server version information?",
+    options: ["Disable Server Headers", "Enable Guest Access", "Disable SSL", "Open All Ports"],
+    answer: 0,
+    explanation: "Removing server headers reduces information disclosure."
+  },
+  {
+    question: "Which authentication method is most secure in domain environments?",
+    options: ["Anonymous", "Basic", "Windows Authentication", "FTP Authentication"],
+    answer: 2,
+    explanation: "Windows Authentication securely integrates with Active Directory."
+  },
+  {
+    question: "Which IIS component stores website configuration settings?",
+    options: ["applicationHost.config", "shadow", "passwd", "hosts"],
+    answer: 0,
+    explanation: "applicationHost.config stores IIS server configuration."
+  },
+  {
+    question: "Which IIS attack occurs when sensitive folders are publicly accessible?",
+    options: ["Directory Traversal", "RAID Failure", "ARP Spoofing", "NAT Overflow"],
+    answer: 0,
+    explanation: "Directory Traversal attacks exploit exposed folders and files."
+  },
+  {
+    question: "Which certificate is required for HTTPS in IIS?",
+    options: ["SSL/TLS Certificate", "RAID Certificate", "DHCP Certificate", "FTP Certificate"],
+    answer: 0,
+    explanation: "SSL/TLS certificates are required to enable HTTPS encryption."
+  },
+  {
+    question: "Which IIS setting determines the default page users see first?",
+    options: ["Default Document", "Bindings", "SSL", "Compression"],
+    answer: 0,
+    explanation: "Default Document specifies the first page loaded for a website."
+  },
+  {
+    question: "Which IIS feature can recycle applications automatically to improve stability?",
+    options: ["Application Pool Recycling", "DNS Forwarding", "DFS Replication", "NTP Sync"],
+    answer: 0,
+    explanation: "Application Pool Recycling refreshes worker processes automatically."
+  },
+  {
+    question: "Which issue can occur if IIS patches are not updated?",
+    options: ["Security vulnerabilities", "Better performance", "Automatic backups", "Improved encryption"],
+    answer: 0,
+    explanation: "Unpatched IIS servers are vulnerable to known exploits."
+  },
+  {
+    question: "Which IIS feature logs failed and successful web requests?",
+    options: ["Logging", "RAID", "DFS", "DHCP"],
+    answer: 0,
+    explanation: "IIS Logging records web request details for monitoring and troubleshooting."
+  }
+];
+
+    const quizContainer = document.getElementById('quiz');
+    const resultContainer = document.getElementById('result');
+    const submitBtn = document.getElementById('submitBtn');
+
+    let score = 0;
+    let answeredQuestions = 0;
+    const progressElement = document.getElementById('progress');
+    const totalQuestionsElement = document.getElementById('totalQuestions');
+    totalQuestionsElement.innerText = questions.length;
+
+    questions.forEach((q, index) => {
+      const card = document.createElement('div');
+      card.classList.add('question-card');
+
+      card.innerHTML = `
+        <div class="question">${index + 1}. ${q.question}</div>
+        <div class="options">
+          ${q.options.map((opt, i) => `
+            <div class="option" data-question="${index}" data-option="${i}">
+              ${opt}
+            </div>
+          `).join('')}
+        </div>
+        <div class="explanation" id="exp-${index}"></div>
+      `;
+
+      quizContainer.appendChild(card);
+    });
+
+    const optionElements = document.querySelectorAll('.option');
+
+    optionElements.forEach(option => {
+      option.addEventListener('click', function() {
+        const qIndex = this.dataset.question;
+        const selected = parseInt(this.dataset.option);
+        const question = questions[qIndex];
+
+        const allOptions = document.querySelectorAll(`[data-question="${qIndex}"]`);
+
+        allOptions.forEach(opt => opt.classList.add('disabled'));
+
+        if (selected === question.answer) {
+          this.classList.add('correct');
+          score++;
+        } else {
+          this.classList.add('wrong');
+
+          allOptions.forEach(opt => {
+            if (parseInt(opt.dataset.option) === question.answer) {
+              opt.classList.add('correct');
+            }
+          });
+        }
+
+        answeredQuestions++;
+        progressElement.innerText = answeredQuestions;
+
+        const explanationBox = document.getElementById(`exp-${qIndex}`);
+        explanationBox.style.display = 'block';
+        explanationBox.innerHTML = `
+          <strong>Correct Answer:</strong> ${question.options[question.answer]}<br><br>
+          <strong>Explanation:</strong> ${question.explanation}
+        `;
+      }, { once: true });
+    });
+
+    submitBtn.addEventListener('click', () => {
+      resultContainer.style.display = 'block';
+      resultContainer.innerHTML = `
+        🎯 You got <span style="color: green;">${score}</span> correct out of <span style="color: blue;">${questions.length}</span> questions.<br><br>
+        ❌ Wrong answers cannot be changed once selected.<br>
+        ✅ Correct answers and explanations are shown instantly after selection.
+      `;
+
+      window.scrollTo({
+        top: document.body.scrollHeight,
+        behavior: 'smooth'
+      });
+    });
+  </script>
+</body>
+</html>

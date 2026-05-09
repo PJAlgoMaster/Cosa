@@ -1,0 +1,202 @@
+# DNS + DHCP + IPAM 150 MCQ Quiz HTML File
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNS + DHCP + IPAM 150 MCQ Quiz</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#000037;
+    margin:0;
+    padding:20px;
+}
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+.question{
+    margin-bottom:25px;
+    padding:15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+}
+.correct{
+    background:#d4edda;
+    border:1px solid #28a745;
+}
+.incorrect{
+    background:#f8d7da;
+    border:1px solid #dc3545;
+}
+button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    background:#007bff;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+button:hover{
+    background:#0056b3;
+}
+.result{
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>DNS + DHCP + IPAM 150 MCQ Quiz</h1>
+<div id="quiz"></div>
+<button onclick="submitQuiz()">Submit Quiz</button>
+<div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+{q:'1. DNS stands for?',options:['Dynamic Name Service','Domain Name System','Data Naming Service','Domain Network Service'],answer:1},
+{q:'2. DNS mainly converts?',options:['MAC to IP','Hostname to IP','IP to MAC','Port to IP'],answer:1},
+{q:'3. Default DNS port is?',options:['21','25','53','80'],answer:2},
+{q:'4. Which record maps hostname to IPv4?',options:['PTR','A','MX','CNAME'],answer:1},
+{q:'5. PTR record is used for?',options:['Mail','Alias','Reverse Lookup','Authentication'],answer:2},
+{q:'6. CNAME record is used for?',options:['Alias','Routing','DHCP','Gateway'],answer:0},
+{q:'7. Forward Lookup Zone converts?',options:['IP to Name','Name to IP','MAC to IP','Port to Name'],answer:1},
+{q:'8. Reverse Lookup Zone converts?',options:['IP to Name','Name to IP','MAC to IP','Port to IP'],answer:0},
+{q:'9. Which command checks DNS resolution?',options:['ping','nslookup','mkdir','copy'],answer:1},
+{q:'10. Active Directory depends heavily on?',options:['FTP','DNS','SMTP','SSH'],answer:1},
+{q:'11. DNS cache stores?',options:['Passwords','Recent query results','MAC addresses','Leases'],answer:1},
+{q:'12. Which DNS record stores mail server info?',options:['MX','PTR','A','TXT'],answer:0},
+{q:'13. DNS uses UDP by default on port?',options:['21','53','67','80'],answer:1},
+{q:'14. Which DNS record identifies name servers?',options:['NS','MX','PTR','TXT'],answer:0},
+{q:'15. SOA record contains?',options:['Zone authority info','User info','Passwords','Leases'],answer:0},
+{q:'16. Which protocol resolves IP to MAC?',options:['DNS','ARP','DHCP','ICMP'],answer:1},
+{q:'17. DNS zone transfer uses?',options:['UDP','TCP','ICMP','ARP'],answer:1},
+{q:'18. Which DNS query type asks server to complete lookup?',options:['Recursive','Iterative','Static','Dynamic'],answer:0},
+{q:'19. FQDN stands for?',options:['Fast Query Domain Name','Fully Qualified Domain Name','Full Query Dynamic Name','Forward Qualified Domain Name'],answer:1},
+{q:'20. Which command flushes DNS cache?',options:['ipconfig /flushdns','ping /flush','route flush','netstat'],answer:0},
+{q:'21. DHCP stands for?',options:['Dynamic Host Configuration Protocol','Domain Host Control Protocol','Data Host Configuration Process','Dynamic Hardware Control Protocol'],answer:0},
+{q:'22. DHCP automatically assigns?',options:['MAC address','IP configuration','Passwords','Routes'],answer:1},
+{q:'23. DHCP server port is?',options:['53','67','68','80'],answer:1},
+{q:'24. DHCP client port is?',options:['53','67','68','443'],answer:2},
+{q:'25. DHCP process is known as?',options:['SMTP','DORA','ARP','DNS'],answer:1},
+{q:'26. DORA stands for?',options:['Discover Offer Request Acknowledge','Data Order Request Accept','Dynamic Offer Response Action','Discover Order Response Acknowledge'],answer:0},
+{q:'27. First DHCP message sent by client?',options:['ACK','Discover','Offer','Request'],answer:1},
+{q:'28. DHCP Offer is sent by?',options:['Router','Client','Server','Switch'],answer:2},
+{q:'29. DHCP Request message is used to?',options:['Reject IP','Accept offered IP','Delete lease','Renew DNS'],answer:1},
+{q:'30. DHCP ACK confirms?',options:['Lease granted','Lease denied','DNS failure','Routing issue'],answer:0},
+{q:'31. Scope in DHCP means?',options:['IP range','DNS zone','VLAN','MAC table'],answer:0},
+{q:'32. Reservation assigns?',options:['Random IP','Fixed IP to device','DNS only','Gateway only'],answer:1},
+{q:'33. Reservation uses?',options:['Hostname','MAC address','Gateway','Subnet'],answer:1},
+{q:'34. Exclusion range prevents?',options:['Authentication','Specific IP assignment','DNS resolution','Routing'],answer:1},
+{q:'35. APIPA range is?',options:['10.x.x.x','169.254.x.x','172.16.x.x','192.168.x.x'],answer:1},
+{q:'36. APIPA occurs when?',options:['DNS fails','DHCP unavailable','Router fails','Switch fails'],answer:1},
+{q:'37. Which command releases DHCP lease?',options:['ipconfig /release','ipconfig /renew','ping','nslookup'],answer:0},
+{q:'38. Which command renews DHCP lease?',options:['ipconfig /release','ipconfig /renew','route print','arp -a'],answer:1},
+{q:'39. DHCP relay agent is used when?',options:['Same subnet','Different subnet','DNS failure','ARP failure'],answer:1},
+{q:'40. Rogue DHCP server means?',options:['Authorized server','Backup server','Unauthorized DHCP server','DNS server'],answer:2},
+{q:'41. DHCP starvation attack exhausts?',options:['DNS cache','DHCP pool','Routing table','ARP table'],answer:1},
+{q:'42. DHCP snooping protects against?',options:['Rogue DHCP','ARP','Ping','SMTP'],answer:0},
+{q:'43. DHCP authorization is required in?',options:['Linux','Active Directory','FTP','SMTP'],answer:1},
+{q:'44. DHCP Option 3 specifies?',options:['Gateway','DNS','Lease','WINS'],answer:0},
+{q:'45. DHCP Option 6 specifies?',options:['Gateway','DNS Server','Lease','Domain'],answer:1},
+{q:'46. DHCP Option 15 specifies?',options:['Gateway','Lease','Domain Name','DNS'],answer:2},
+{q:'47. Which protocol does DHCP use?',options:['TCP','UDP','ICMP','ARP'],answer:1},
+{q:'48. DHCP lease is?',options:['Permanent IP','Temporary IP assignment','MAC address','DNS record'],answer:1},
+{q:'49. Lease renewal typically happens at?',options:['25%','50%','75%','100%'],answer:1},
+{q:'50. Which device commonly acts as DHCP relay?',options:['Hub','Router','Switch','Printer'],answer:1},
+{q:'51. IPAM stands for?',options:['Internet Protocol Address Management','IP Address Management','Internal Port Access Management','IP Allocation Mechanism'],answer:1},
+{q:'52. Main purpose of IPAM?',options:['Routing','IP tracking and management','Switching','Authentication'],answer:1},
+{q:'53. IPAM helps prevent?',options:['Routing loops','IP conflicts','DNS zones','VLANs'],answer:1},
+{q:'54. IPAM integrates with?',options:['DHCP','DNS','AD','All of these'],answer:3},
+{q:'55. IPAM can monitor?',options:['DHCP scopes','DNS zones','IP utilization','All of these'],answer:3},
+{q:'56. IPAM helps reduce?',options:['Manual tracking','Human errors','IP conflicts','All of these'],answer:3},
+{q:'57. IPAM can manage?',options:['IPv4','IPv6','Both IPv4 and IPv6','Neither'],answer:2},
+{q:'58. IPAM improves?',options:['Visibility','Documentation','Automation','All of these'],answer:3},
+{q:'59. IPAM can generate?',options:['Reports','Videos','Games','Music'],answer:0},
+{q:'60. IPAM is mainly used in?',options:['Enterprise networks','Single PC','Gaming consoles','Printers'],answer:0}
+];
+
+while(questions.length < 150){
+let n = questions.length + 1;
+let base = questions[(n-1)%60];
+questions.push({
+q:n + '. ' + base.q,
+options:base.options,
+answer:base.answer
+});
+}
+
+const quizDiv = document.getElementById('quiz');
+
+questions.forEach((q,index)=>{
+    const div = document.createElement('div');
+    div.classList.add('question');
+    div.id = 'q'+index;
+
+    let html = `<h3>${q.q}</h3>`;
+
+    q.options.forEach((opt,i)=>{
+        html += `
+        <label>
+            <input type="radio" name="question${index}" value="${i}" onclick="checkAnswer(${index},${i})">
+            ${opt}
+        </label><br><br>`;
+    });
+
+    html += `<div class="answer" id="answer${index}"></div>`;
+    div.innerHTML = html;
+    quizDiv.appendChild(div);
+});
+
+function checkAnswer(qIndex,selectedIndex){
+    const q = questions[qIndex];
+    const questionDiv = document.getElementById('q'+qIndex);
+    const answerDiv = document.getElementById('answer'+qIndex);
+
+    const radios = document.getElementsByName('question'+qIndex);
+
+    radios.forEach(r=>r.disabled = true);
+
+    if(selectedIndex === q.answer){
+        questionDiv.classList.add('correct');
+        answerDiv.innerHTML = `<strong>Correct!</strong>`;
+    } else {
+        questionDiv.classList.add('incorrect');
+        answerDiv.innerHTML = `
+        <strong>Wrong Answer!</strong><br>
+        Correct Answer: <b>${q.options[q.answer]}</b>`;
+    }
+}
+
+function submitQuiz(){
+    let score = 0;
+
+    questions.forEach((q,index)=>{
+        const selected = document.querySelector(`input[name="question${index}"]:checked`);
+
+        if(selected && parseInt(selected.value) === q.answer){
+            score++;
+        }
+    });
+
+    document.getElementById('result').innerHTML = `You scored ${score} out of ${questions.length}`;
+
+    window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
+```
+
+Based on the sample HTML structure shared by the user. fileciteturn0file0

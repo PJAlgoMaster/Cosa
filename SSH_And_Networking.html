@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH & Remote Networking - 80 MCQ Trainer</title>
+<style>
+    :root {
+        --ssh-dark: #2c3e50;
+        --ssh-blue: #3498db;
+        --success: #27ae60;
+        --danger: #e74c3c;
+        --bg: #000037;
+    }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 850px; width: 100%; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 6px solid var(--ssh-dark); }
+    
+    .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #555; }
+    .progress-outer { background: #dfe6e9; height: 10px; border-radius: 5px; margin-bottom: 25px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--ssh-blue); width: 0%; transition: 0.4s ease-in-out; }
+
+    .q-box h2 { font-size: 1.25rem; color: #2d3436; line-height: 1.5; margin-bottom: 25px; }
+    
+    .opt { 
+        display: block; padding: 15px; margin-bottom: 12px; border: 2px solid #dfe6e9; 
+        border-radius: 8px; cursor: pointer; transition: 0.2s; background: #fff; font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { border-color: var(--ssh-blue); background: #f1f2f6; }
+    
+    .opt.correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: 600; }
+    .opt.wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; padding: 20px; border-radius: 8px; background: #eef2f7; 
+        border-left: 5px solid var(--ssh-blue); display: none; animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #dfe6e9; }
+    button { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s; }
+    .btn-next { background: var(--ssh-dark); color: white; }
+    .btn-next:hover { background: #1a252f; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: var(--ssh-blue); margin: 15px 0; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="stats">
+            <span id="q-label">Question 1/80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Initializing secure tunnel...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Remote Access Mastery Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Re-run Diagnostics</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What is the primary purpose of OpenSSH in Linux systems?", o:["Managing databases", "Providing secure remote login and file transfer", "Monitoring CPU usage", "Managing printers"], a:1, e:"OpenSSH provides encrypted communication for remote access and file transfers over insecure networks."},
+    {q:"Which default port is used by SSH service?", o:["20", "22", "25", "443"], a:1, e:"SSH uses TCP port 22 by default."},
+    {q:"Which daemon handles incoming SSH connections on Linux?", o:["ssh", "ssh-agent", "sshd", "scpd"], a:2, e:"'sshd' (Secure Shell Daemon) listens for connection requests."},
+    {q:"Which file contains the SSH server configuration?", o:["/etc/ssh_config", "/etc/ssh/sshd_config", "/etc/passwd", "/etc/network/interfaces"], a:1, e:"sshd_config controls the server-side settings, while ssh_config is for the client."},
+    {q:"Which command is used to connect to a remote server using SSH?", o:["telnet server", "connect server", "ssh username@host", "remote server"], a:2, e:"The standard command is 'ssh user@hostname'."},
+    {q:"Which authentication method is considered more secure in SSH?", o:["Anonymous login", "Password authentication", "Key-based authentication", "Guest authentication"], a:2, e:"Key-based authentication is resistant to brute-force attacks compared to passwords."},
+    {q:"Which command generates an SSH key pair?", o:["ssh-keygen", "ssh-keycreate", "ssh-auth", "keygen"], a:0, e:"'ssh-keygen' is the utility to create public and private key pairs."},
+    {q:"What is the purpose of the public key in SSH authentication?", o:["Encrypt system logs", "Authenticate the client to the server", "Restart the SSH service", "Configure firewall rules"], a:1, e:"The server uses the stored public key to verify the client's signature."},
+    {q:"Where are authorized public keys stored on the SSH server?", o:["/etc/keys", "~/.ssh/authorized_keys", "/home/ssh/key.pub", "/root/public_keys"], a:1, e:"Public keys allowed to login are appended to the authorized_keys file in the user's home directory."},
+    {q:"Which SSH command copies files securely between systems?", o:["ftp", "telnet", "scp", "ping"], a:2, e:"'scp' (Secure Copy) uses the SSH protocol for file transfers."},
+    {q:"Which protocol does SFTP use internally?", o:["FTP", "Telnet", "SSH", "HTTP"], a:2, e:"SFTP (SSH File Transfer Protocol) is a subsystem of SSH."},
+    {q:"Which command starts an SFTP session?", o:["sftp user@host", "ftp user@host", "connect-sftp", "secureftp"], a:0, e:"'sftp' initiates a secure interactive file session."},
+    {q:"Which SSH configuration option disables root login?", o:["RootLogin no", "PermitRootLogin no", "DisableRoot yes", "RootDisable yes"], a:1, e:"'PermitRootLogin no' in sshd_config prevents direct root access."},
+    {q:"Why is direct root login via SSH considered risky?", o:["It increases disk usage", "Root account has unrestricted privileges", "It disables networking", "It slows system performance"], a:1, e:"Compromising root gives total control; using a normal user + sudo is safer."},
+    {q:"What is a brute-force attack in SSH?", o:["Disk formatting attack", "Physical server damage", "Repeated password guessing attempts", "BIOS corruption"], a:2, e:"It involves trying thousands of password combinations automatically."},
+    {q:"Which tool helps protect SSH against brute-force attacks?", o:["cron", "fail2ban", "nano", "passwd"], a:1, e:"fail2ban scans logs and bans IP addresses with too many failed attempts."},
+    {q:"Which command copies a local file to a remote server?", o:["scp file user@host:/path", "cp file host", "ftp put file", "move file remote"], a:0, e:"Syntax: scp [source] [destination]."},
+    {q:"Which command copies a remote file to the local machine?", o:["scp user@host:file .", "cp remote local", "pull file", "fetch file"], a:0, e:"Syntax: scp [remote_source] [local_dest]."},
+    {q:"Which permission is recommended for the ~/.ssh directory?", o:["777", "755", "700", "666"], a:2, e:"700 (rwx for owner only) is required for SSH to trust the keys."},
+    {q:"Which permission is recommended for authorized_keys?", o:["644", "777", "666", "755"], a:0, e:"644 (rw for owner, r for others) or more strictly 600 is recommended."},
+    {q:"Which command tests whether the SSH service is running?", o:["systemctl status sshd", "ssh --test", "net ssh", "service network"], a:0, e:"'systemctl status' shows the service state in systemd-based distros."},
+    {q:"Which command restarts the SSH service?", o:["restart ssh", "service sshd restart", "systemctl restart sshd", "sshd reload"], a:2, e:"Restarting ensures configuration changes in sshd_config are applied."},
+    {q:"Which SSH option specifies a custom port?", o:["-p", "-r", "-P", "-s"], a:0, e:"Lowercase '-p' is for the ssh client port. (Note: SCP uses uppercase '-P')."},
+    {q:"Which encryption benefit does SSH provide?", o:["Faster internet speed", "Compressed files only", "Secure communication over untrusted networks", "Automatic backups"], a:2, e:"It ensures that traffic cannot be read by 3rd parties (eavesdropping)."},
+    {q:"Which file stores SSH client configuration?", o:["/etc/ssh/ssh_config", "/etc/sshd.conf", "/etc/network.conf", "~/.sshd"], a:0, e:"/etc/ssh/ssh_config is the system-wide client config."},
+    {q:"What is the purpose of the known_hosts file?", o:["Store passwords", "Track trusted remote servers", "Manage firewall rules", "Store SSH logs"], a:1, e:"It stores public keys of servers you've connected to to prevent MITM attacks."},
+    {q:"What happens if a server fingerprint changes unexpectedly?", o:["SSH ignores it", "User receives a security warning", "Server shuts down", "SSH deletes all keys"], a:1, e:"SSH will warn you and block the connection until you verify the change."},
+    {q:"Which SSH feature enables running commands remotely?", o:["Remote shell execution", "FTP mode", "Web access", "DHCP relay"], a:0, e:"SSH can execute a single command without opening a shell."},
+    {q:"Which command executes a remote command over SSH?", o:["ssh user@host 'ls -l'", "ssh run ls", "remote-exec ls", "ssh command ls"], a:0, e:"Example: ssh user@host 'uptime'."},
+    {q:"Which protocol replaced insecure Telnet for remote administration?", o:["FTP", "SSH", "SMTP", "POP3"], a:1, e:"Telnet sends data in plaintext; SSH replaced it with encryption."},
+    {q:"Which SSH option enables verbose debugging output?", o:["-x", "-v", "-d", "-debug"], a:1, e:"'-v' (or -vv, -vvv) provides debug info for troubleshooting connections."},
+    {q:"Which command copies an entire directory using SCP?", o:["scp -r dir user@host:/path", "scp -d dir host", "cp -r ssh", "ssh-copy dir"], a:0, e:"'-r' stands for recursive copy."},
+    {q:"Which SSH authentication uses cryptographic keys instead of passwords?", o:["PAM authentication", "Token authentication", "Key-based authentication", "Guest authentication"], a:2, e:"It uses a private key file on your machine and a public key on the server."},
+    {q:"Which file stores a user's private SSH key by default?", o:["~/.ssh/id_rsa", "~/.ssh/authorized_keys", "/etc/ssh/key", "/root/public.key"], a:0, e:"id_rsa is the default filename for an RSA private key."},
+    {q:"What should be done with private SSH keys?", o:["Share publicly", "Store without protection", "Keep secure and confidential", "Upload to all servers"], a:2, e:"Your private key must never be shared; it is like a master password."},
+    {q:"Which command installs your public key on a remote server?", o:["ssh-copy-id", "ssh-key-install", "copyssh", "keysend"], a:0, e:"'ssh-copy-id' is the easiest way to move your key to the remote authorized_keys file."},
+    {q:"Which SSH configuration parameter changes the listening port?", o:["ListenPort", "Port", "SSHPort", "HostPort"], a:1, e:"The 'Port' keyword in sshd_config sets the listener."},
+    {q:"Which command displays active SSH connections?", o:["ps aux | grep ssh", "ssh list", "net ssh", "active ssh"], a:0, e:"Looking for 'sshd' processes shows active sessions."},
+    {q:"What is the purpose of SSH tunneling?", o:["Increase disk speed", "Encrypt other network traffic through SSH", "Replace DNS", "Disable firewalls"], a:1, e:"Tunneling wraps other protocols inside an SSH encrypted channel."},
+    {q:"Which SSH option forwards local ports?", o:["-L", "-R", "-X", "-P"], a:0, e:"'-L' (Local) maps a remote port to your local machine."},
+    {q:"Which option enables remote port forwarding?", o:["-L", "-R", "-X", "-f"], a:1, e:"'-R' (Remote) maps a local port to a remote server."},
+    {q:"Which SSH option enables X11 forwarding?", o:["-X", "-Y", "-x11", "-GUI"], a:0, e:"'-X' allows you to run remote GUI apps and see them on your local screen."},
+    {q:"Which command securely transfers files interactively?", o:["ftp", "sftp", "rcp", "telnet"], a:1, e:"SFTP is the secure interactive alternative to FTP."},
+    {q:"Which command exits an SFTP session?", o:["close", "stop", "quit", "end"], a:2, e:"'quit', 'exit', or 'bye' all work."},
+    {q:"Which SSH feature helps automate password-less login?", o:["PAM", "SSH keys", "DNS", "FTP"], a:1, e:"Keys allow scripts to connect without needing human password entry."},
+    {q:"Which command uploads a file in SFTP?", o:["send", "upload", "put", "push"], a:2, e:"'put [filename]' uploads from local to remote."},
+    {q:"Which command downloads files in SFTP?", o:["pull", "get", "copy", "receive"], a:1, e:"'get [filename]' downloads from remote to local."},
+    {q:"Which protocol does VNC primarily provide?", o:["Remote graphical desktop access", "File transfer only", "Email delivery", "DNS resolution"], a:0, e:"VNC (Virtual Network Computing) shares the actual desktop screen."},
+    {q:"Which port is commonly used by VNC?", o:["21", "80", "5900", "443"], a:2, e:"VNC typically starts at port 5900 (Display :0)."},
+    {q:"Why is SSH often combined with VNC?", o:["To disable graphics", "To encrypt VNC traffic securely", "To replace desktop environments", "To increase CPU usage"], a:1, e:"VNC is often unencrypted; SSH tunneling makes it secure."},
+    {q:"Which SSH parameter disables password authentication?", o:["PasswordAuthentication no", "DisablePassword yes", "PasswordDisable true", "AuthPassword no"], a:0, e:"Setting this to 'no' forces the use of SSH keys."},
+    {q:"Which attack targets weak SSH passwords?", o:["SQL injection", "Brute-force attack", "DDoS attack", "ARP spoofing"], a:1, e:"Brute-force/Dictionary attacks try to crack the password login."},
+    {q:"Which Linux log file commonly records SSH login attempts?", o:["/var/log/secure", "/etc/passwd", "/boot/grub", "/tmp/logs"], a:0, e:"/var/log/secure (RHEL) or /var/log/auth.log (Debian) logs these events."},
+    {q:"Which command checks SSH listening ports?", o:["netstat -tulnp", "lsport", "ssh-port", "ping ssh"], a:0, e:"This command shows what programs are listening on what ports."},
+    {q:"Which alternative command also shows listening ports?", o:["ss -tulnp", "showport", "portview", "ip listen"], a:0, e:"'ss' is the modern and faster version of 'netstat'."},
+    {q:"What is the purpose of AllowUsers in sshd_config?", o:["Deny root login", "Specify allowed SSH users", "Enable FTP access", "Configure DNS"], a:1, e:"It creates a 'whitelist' of users permitted to use SSH."},
+    {q:"Which SSH key type is newer and more secure than RSA in many cases?", o:["DES", "DSA", "ED25519", "MD5"], a:2, e:"ED25519 is currently recommended for performance and security."},
+    {q:"Which file stores the server’s SSH host keys?", o:["/etc/ssh/", "/home/user/key", "/var/log/ssh", "/boot/ssh"], a:0, e:"Host keys are usually named /etc/ssh/ssh_host_*_key."},
+    {q:"Which SSH option forces IPv4 usage?", o:["-4", "-6", "-ipv4", "-v4"], a:0, e:"'-4' skips IPv6 lookups."},
+    {q:"Which option forces IPv6 usage?", o:["-4", "-6", "-ipv6", "-v6"], a:1, e:"'-6' skips IPv4 lookups."},
+    {q:"What is the purpose of StrictHostKeyChecking?", o:["Verify remote server identity", "Enable DHCP", "Configure FTP", "Increase CPU speed"], a:0, e:"It controls whether SSH adds new host keys automatically or asks for confirmation."},
+    {q:"Which SSH feature enables secure automation scripts?", o:["Password prompts", "Key-based authentication", "Manual login only", "FTP sessions"], a:1, e:"Scripts use keys to avoid 'interactive' password prompts."},
+    {q:"Which command displays SSH version information?", o:["ssh -V", "ssh --version-all", "sshd -show", "version ssh"], a:0, e:"Capital '-V' shows the version string."},
+    {q:"Which utility manages SSH private keys in memory?", o:["ssh-agent", "sshd", "ssh-copy-id", "ssh-auth"], a:0, e:"'ssh-agent' keeps decrypted keys so you only type the passphrase once."},
+    {q:"Which command adds a private key to ssh-agent?", o:["ssh-add", "ssh-load", "addkey", "keyagent"], a:0, e:"'ssh-add' puts the key into the active agent."},
+    {q:"Which SSH protocol version is considered insecure today?", o:["SSH-1", "SSH-2", "OpenSSH", "TLS"], a:0, e:"SSH-1 has design flaws and is broadly disabled now."},
+    {q:"Which protocol version is recommended?", o:["SSH-1", "SSH-2", "SSL", "FTP"], a:1, e:"SSH-2 is the current secure standard."},
+    {q:"Which command securely copies files between two remote servers?", o:["scp user1@host1:file user2@host2:/path", "cp remote1 remote2", "ftp transfer", "ssh move"], a:0, e:"SSH can act as a proxy between two remotes."},
+    {q:"Which command creates an SSH tunnel for a web server?", o:["ssh -L 8080:localhost:80 user@host", "ssh -web 80", "ssh tunnel enable", "ssh proxy create"], a:0, e:"This maps your local port 8080 to the remote port 80."},
+    {q:"Which SSH option compresses traffic?", o:["-c", "-z", "-C", "-compress"], a:2, e:"Capital '-C' enables compression, useful for slow links."},
+    {q:"Which configuration improves SSH security significantly?", o:["Enable root login", "Disable encryption", "Disable password authentication", "Use shared accounts"], a:2, e:"Forcing keys-only login is a major security hardening step."},
+    {q:"What is the role of firewall rules with SSH?", o:["Encrypt disks", "Control network access to SSH ports", "Manage packages", "Configure users"], a:1, e:"Firewalls ensure only specific IPs or networks can reach the SSH listener."},
+    {q:"Which command checks if port 22 is open remotely?", o:["ping host", "telnet host 22", "ssh portcheck", "route show"], a:1, e:"If telnet connects, the port is accepting traffic."},
+    {q:"Which protocol does SCP replace because of security weaknesses?", o:["HTTPS", "RCP", "SMTP", "POP3"], a:1, e:"RCP (Remote Copy) was unencrypted; SCP is the secure version."},
+    {q:"Which command recursively downloads directories using SCP?", o:["scp -r user@host:/dir .", "get -r dir", "copydir ssh", "fetch ssh"], a:0, e:"'-r' pulls the whole folder structure down."},
+    {q:"Which SSH setting limits login attempts?", o:["MaxAuthTries", "LoginLimit", "AttemptControl", "RetryAuth"], a:0, e:"'MaxAuthTries' in sshd_config caps guessing attempts per connection."},
+    {q:"Which SSH setting defines idle timeout behavior?", o:["ClientAliveInterval", "SessionTimeout", "IdleControl", "TimeoutLimit"], a:0, e:"It sends 'null' packets to keep the connection alive or time it out."},
+    {q:"Which SSH utility is commonly used in automation tools like Ansible?", o:["Telnet", "SSH", "FTP", "SMTP"], a:1, e:"Ansible uses SSH to manage nodes without installing agents."},
+    {q:"Which VNC security weakness is commonly discussed?", o:["Lack of encryption by default", "Excessive compression", "Disk corruption", "BIOS failure"], a:0, e:"Standard VNC transmits data unencrypted."},
+    {q:"Which best practice improves SSH server security the most?", o:["Enable anonymous login", "Use weak passwords", "Use key-based authentication and disable root login", "Share accounts among users"], a:2, e:"No passwords + No root login = extremely hard to hack."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'block';
+        document.getElementById('f-score').innerText = `${score}/${quizData.length}`;
+        const pct = (score / quizData.length) * 100;
+        document.getElementById('f-msg').innerText = pct > 80 ? "SSH Administrator Certified! You have strong security knowledge." : "Good progress. Review port forwarding and key management to improve.";
+    } else {
+        loadQ();
+    }
+}
+
+loadQ();
+</script>
+</body>
+</html>

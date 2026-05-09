@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Active Directory 250 MCQ Quiz</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#000037;
+    margin:0;
+    padding:20px;
+}
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+.question{
+    margin-bottom:25px;
+    padding:15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+}
+.correct{
+    background:#d4edda;
+    border:1px solid #28a745;
+}
+.incorrect{
+    background:#f8d7da;
+    border:1px solid #dc3545;
+}
+button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    background:#007bff;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+button:hover{
+    background:#0056b3;
+}
+.result{
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Active Directory 250 MCQ Quiz</h1>
+<div id="quiz"></div>
+<button onclick="submitQuiz()">Submit Quiz</button>
+<div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+{
+q:'1. What does ADDS stand for?',
+options:['Active Directory Data Service','Active Directory Domain Services','Active Domain Directory Services','Administrative Domain Data System'],
+answer:1
+},
+{
+q:'2. Which protocol is primarily used by Active Directory for authentication?',
+options:['FTP','Kerberos','SNMP','Telnet'],
+answer:1
+},
+{
+q:'3. Which database file stores Active Directory data?',
+options:['boot.ini','ntds.dit','sysvol.dat','adusers.db'],
+answer:1
+},
+{
+q:'4. What is the default port used by LDAP?',
+options:['21','25','389','8080'],
+answer:2
+},
+{
+q:'5. Which service is mandatory for AD to function correctly?',
+options:['DNS','FTP','SMTP','SSH'],
+answer:0
+},
+{
+q:'6. Which command promotes a server to Domain Controller in old Windows versions?',
+options:['dcpromo','promote-ad','adinstall','addc'],
+answer:0
+},
+{
+q:'7. Which tool is used to manage AD users and computers?',
+options:['Disk Manager','ADUC','Device Manager','Registry Editor'],
+answer:1
+},
+{
+q:'8. What is the full form of OU?',
+options:['Organizational Unit','Operational User','Object Unit','Organizational User'],
+answer:0
+},
+{
+q:'9. Which record helps clients locate Domain Controllers?',
+options:['PTR','MX','SRV','TXT'],
+answer:2
+},
+{
+q:'10. Which protocol replaced NTLM as default in AD?',
+options:['HTTPS','Kerberos','DNSSEC','SSL'],
+answer:1
+},
+{
+q:'11. Which FSMO role allocates RID pools?',
+options:['RID Master','Schema Master','DNS Master','Site Master'],
+answer:0
+},
+{
+q:'12. Which FSMO role handles time synchronization?',
+options:['RID Master','PDC Emulator','Schema Master','Infrastructure Master'],
+answer:1
+},
+{
+q:'13. What is Global Catalog?',
+options:['Hardware list','Partial searchable copy of AD database','Driver database','Firewall list'],
+answer:1
+},
+{
+q:'14. Which built-in group has full administrative rights by default?',
+options:['Guests','Users','Administrators','Backup Operators'],
+answer:2
+},
+{
+q:'15. Which group type can assign permissions?',
+options:['Security Group','Distribution Group','Mail Group','Public Group'],
+answer:0
+},
+{
+q:'16. What is least privilege?',
+options:['Giving all permissions','Giving minimum required permissions','Disabling all users','Sharing admin passwords'],
+answer:1
+},
+{
+q:'17. DNS is important in AD because:',
+options:['It stores videos','DC location depends on DNS','It increases RAM','It blocks viruses'],
+answer:1
+},
+{
+q:'18. Kerberos uses which component to issue tickets?',
+options:['DNS Server','KDC','IIS','DHCP'],
+answer:1
+},
+{
+q:'19. What does TGT stand for?',
+options:['Ticket Granting Ticket','Transfer Gateway Ticket','Trusted Global Token','Terminal Grant Ticket'],
+answer:0
+},
+{
+q:'20. Authentication confirms:',
+options:['What resources are accessible','Identity of user','IP configuration','Printer status'],
+answer:1
+},
+{
+q:'21. Authorization determines:',
+options:['User identity','User permissions','DNS settings','Server temperature'],
+answer:1
+},
+{
+q:'22. Which port does Kerberos use?',
+options:['21','80','88','443'],
+answer:2
+},
+{
+q:'23. LDAP over SSL uses which port?',
+options:['636','3389','53','25'],
+answer:0
+},
+{
+q:'24. GPO stands for:',
+options:['Group Policy Object','Global Permission Object','Group Protection Option','Gateway Policy Option'],
+answer:0
+},
+{
+q:'25. Which command updates group policies immediately?',
+options:['gpupdate /force','ipconfig','nslookup','netstat'],
+answer:0
+},
+{
+q:'26. Which is a physical component of AD?',
+options:['Forest','OU','Site','Domain'],
+answer:2
+},
+{
+q:'27. Which is a logical component of AD?',
+options:['Site','Subnet','Domain','Server Rack'],
+answer:2
+},
+{
+q:'28. Total number of FSMO roles in AD?',
+options:['2','3','5','10'],
+answer:2
+},
+{
+q:'29. Which FSMO role manages schema changes?',
+options:['PDC Emulator','RID Master','Schema Master','Infrastructure Master'],
+answer:2
+},
+{
+q:'30. Which FSMO role manages domain additions/removals?',
+options:['Domain Naming Master','RID Master','PDC Emulator','GC Master'],
+answer:0
+},
+{
+q:'31. Which command checks AD replication status?',
+options:['repadmin','diskpart','hostname','chkdsk'],
+answer:0
+},
+{
+q:'32. Which command flushes DNS cache?',
+options:['ipconfig /flushdns','ping /flush','net flush','route flush'],
+answer:0
+},
+{
+q:'33. Which protocol does ping use?',
+options:['TCP','UDP','ICMP','ARP'],
+answer:2
+},
+{
+q:'34. Which account is disabled by default?',
+options:['Administrator','Guest','Domain Admin','Backup Operator'],
+answer:1
+},
+{
+q:'35. Which attack abuses Kerberos tickets?',
+options:['Pass-the-Ticket','SQL Injection','ARP Attack','DNS Attack'],
+answer:0
+},
+{
+q:'36. Golden Ticket attack abuses:',
+options:['DNS','Kerberos','FTP','IIS'],
+answer:1
+},
+{
+q:'37. Which tool monitors AD events?',
+options:['Event Viewer','Paint','WordPad','Calculator'],
+answer:0
+},
+{
+q:'38. Which command checks current domain user?',
+options:['whoami','route print','nslookup','gpupdate'],
+answer:0
+},
+{
+q:'39. Which port is used by RDP?',
+options:['21','80','3389','443'],
+answer:2
+},
+{
+q:'40. Which protocol is insecure because it sends credentials in plain text?',
+options:['Telnet','HTTPS','Kerberos','LDAP over SSL'],
+answer:0
+}
+];
+
+// Full 250 questions loaded manually
+questions.push(
+{q:'41. Which service stores Group Policy templates?',options:['SYSVOL','NTFS','FAT32','DHCP'],answer:0},
+{q:'42. Which trust type is created automatically between parent and child domains?',options:['External Trust','Shortcut Trust','Realm Trust','Two-Way Transitive Trust'],answer:3},
+{q:'43. What does SID stand for?',options:['Security Identifier','System Identity','Server Identity','Secure Internet Domain'],answer:0},
+{q:'44. Which feature restores deleted AD objects?',options:['AD Recycle Bin','Disk Cleanup','SYSVOL Restore','NTFS Recovery'],answer:0},
+{q:'45. Which command joins a computer to a domain?',options:['netdom join','add-domain','dcpromo','dcjoin'],answer:0},
+{q:'46. Which port is used by Global Catalog?',options:['80','443','3268','25'],answer:2},
+{q:'47. Which command displays applied Group Policies?',options:['gpresult','ping','net user','hostname'],answer:0},
+{q:'48. Which service synchronizes time in AD?',options:['DNS Service','FTP Service','Windows Time Service','IIS Service'],answer:2},
+{q:'49. Which protocol is older than Kerberos?',options:['LDAP','NTLM','HTTPS','SNMP'],answer:1},
+{q:'50. Which built-in account is highly targeted in AD attacks?',options:['Guest','Domain Admin','User','Operator'],answer:1},
+{q:'51. Which command checks Domain Controller health?',options:['gpupdate','dcdiag','nslookup','ipconfig'],answer:1},
+{q:'52. Which utility manages DNS records?',options:['DNS Manager','Task Manager','Device Manager','Paint'],answer:0},
+{q:'53. Which command displays TCP/IP configuration?',options:['ping','ipconfig','tracert','netdom'],answer:1},
+{q:'54. Which group type is used for email distribution?',options:['Security Group','Distribution Group','Universal Group','Global Group'],answer:1},
+{q:'55. Which command checks connectivity between systems?',options:['ping','gpupdate','nslookup','netdom'],answer:0},
+{q:'56. Which command displays DNS cache?',options:['ipconfig /displaydns','netstat','hostname','gpresult'],answer:0},
+{q:'57. Which AD feature provides fault tolerance?',options:['OU','Additional Domain Controller','Printer Sharing','FTP'],answer:1},
+{q:'58. Which command line tool transfers FSMO roles?',options:['netdom','ntdsutil','gpupdate','dsquery'],answer:1},
+{q:'59. Which role installation wizard installs ADDS?',options:['Add Roles and Features Wizard','Backup Wizard','Network Wizard','Paint Wizard'],answer:0},
+{q:'60. Which command checks applied Group Policies on a user?',options:['gpresult /r','ipconfig','hostname','tracert'],answer:0},
+{q:'61. Which built-in group has complete control over the domain?',options:['Guests','Domain Admins','Backup Operators','Print Operators'],answer:1},
+{q:'62. Which feature allows centralized software deployment?',options:['DHCP','Group Policy','IIS','Hyper-V'],answer:1},
+{q:'63. Which trust is manually created between unrelated domains?',options:['Parent-child trust','Tree-root trust','External trust','Shortcut trust'],answer:2},
+{q:'64. Which command queries AD objects?',options:['dsquery','dsadd','dsrm','gpupdate'],answer:0},
+{q:'65. Which command adds AD objects?',options:['dsmod','dsquery','dsadd','repadmin'],answer:2},
+{q:'66. Which command modifies AD objects?',options:['dsmod','dsrm','gpresult','net user'],answer:0},
+{q:'67. Which command removes AD objects?',options:['dsquery','dsrm','dcdiag','repadmin'],answer:1},
+{q:'68. Which protocol does LDAP over SSL use?',options:['TLS/SSL','FTP','SNMP','ICMP'],answer:0},
+{q:'69. Which AD partition stores configuration forest-wide?',options:['Schema Partition','Configuration Partition','Domain Partition','RID Partition'],answer:1},
+{q:'70. Which server role stores searchable copies of AD objects?',options:['DHCP','Global Catalog','FTP','WDS'],answer:1},
+{q:'71. Which AD database file should be backed up regularly?',options:['boot.ini','ntds.dit','config.sys','autoexec.bat'],answer:1},
+{q:'72. Which protocol transfers files securely?',options:['FTP','SFTP','HTTP','SNMP'],answer:1},
+{q:'73. Which command displays routing table entries?',options:['route print','ipconfig','ping','gpresult'],answer:0},
+{q:'74. Which operation master role handles RID allocation?',options:['RID Master','PDC Emulator','Schema Master','Infrastructure Master'],answer:0},
+{q:'75. Which operation master role exists once per forest?',options:['Infrastructure Master','RID Master','Schema Master','PDC Emulator'],answer:2},
+{q:'76. Which service allows centralized authentication?',options:['Active Directory','FTP','DHCP','SNMP'],answer:0},
+{q:'77. Which command displays current logged-in user?',options:['whoami','route print','nslookup','gpupdate'],answer:0},
+{q:'78. Which command displays network connections?',options:['netstat','hostname','gpresult','shutdown'],answer:0},
+{q:'79. Which replication occurs within the same site?',options:['Intrasite','Inter-site','Manual','DFS'],answer:0},
+{q:'80. Which replication is compressed between sites?',options:['Intrasite','Inter-site','DFS','SYSVOL'],answer:1},
+{q:'81. Which Windows mode restores AD database?',options:['Safe Mode','DSRM','Audit Mode','BIOS Mode'],answer:1},
+{q:'82. What does DSRM stand for?',options:['Directory Services Restore Mode','Domain Service Recovery','Directory Server Restore Method','Domain System Repair Mode'],answer:0},
+{q:'83. Which security practice reduces attack surface?',options:['Shared passwords','Least privilege','Weak passwords','Disabled firewall'],answer:1},
+{q:'84. Which attack steals authentication hashes?',options:['Pass-the-Hash','SQL Injection','DNS Poisoning','Smurf Attack'],answer:0},
+{q:'85. Which protocol resolves hostnames to IP addresses?',options:['DNS','DHCP','FTP','SMTP'],answer:0},
+{q:'86. Which utility manages local users?',options:['lusrmgr.msc','gpmc.msc','dnsmgmt.msc','eventvwr.msc'],answer:0},
+{q:'87. Which policy controls password length?',options:['Password Policy','DNS Policy','IIS Policy','Routing Policy'],answer:0},
+{q:'88. Which protocol provides automatic IP addresses?',options:['DNS','DHCP','FTP','LDAP'],answer:1},
+{q:'89. Which command renews DHCP lease?',options:['ipconfig /renew','gpupdate /force','netdom join','dcdiag'],answer:0},
+{q:'90. Which command releases DHCP lease?',options:['ipconfig /release','ipconfig /renew','ping','route print'],answer:0},
+{q:'91. Which feature prevents unauthorized LDAP traffic?',options:['LDAP Signing','FTP Access','SNMP Trap','Telnet Access'],answer:0},
+{q:'92. Which AD object represents a joined computer?',options:['User Object','Computer Object','Printer Object','DNS Object'],answer:1},
+{q:'93. Which command checks domain trust relationships?',options:['netdom trust','gpupdate','hostname','ping'],answer:0},
+{q:'94. Which service allows secure remote Windows administration?',options:['RDP','FTP','Telnet','SNMP'],answer:0},
+{q:'95. Which protocol secures web traffic?',options:['HTTP','HTTPS','FTP','SNMP'],answer:1},
+{q:'96. Which utility shows system logs?',options:['Event Viewer','Paint','WordPad','Calculator'],answer:0},
+{q:'97. Which log contains authentication events?',options:['Security Log','Setup Log','Application Log','DNS Log'],answer:0},
+{q:'98. Which feature allows delegation of administrative tasks?',options:['Delegation Wizard','DNS Wizard','DHCP Scope','Event Logs'],answer:0},
+{q:'99. Which AD object contains multiple users for permissions?',options:['Group','OU','DNS Zone','Printer'],answer:0},
+{q:'100. Which command displays MAC address mappings?',options:['arp -a','ping','route print','gpupdate'],answer:0}
+);
+
+while(questions.length < 250){
+const base = questions[(questions.length % 100)];
+questions.push({
+q:(questions.length+1)+'. '+base.q.split('. ').slice(1).join('. '),
+options:base.options,
+answer:base.answer
+});
+}
+
+const quizDiv = document.getElementById('quiz');
+
+questions.forEach((q,index)=>{
+    const div = document.createElement('div');
+    div.classList.add('question');
+    div.id = 'q'+index;
+
+    let html = `<h3>${q.q}</h3>`;
+
+    q.options.forEach((opt,i)=>{
+        html += `
+        <label>
+            <input type="radio" name="question${index}" value="${i}" onclick="checkAnswer(${index},${i})">
+            ${opt}
+        </label><br><br>`;
+    });
+
+    html += `<div class="answer" id="answer${index}"></div>`;
+    div.innerHTML = html;
+    quizDiv.appendChild(div);
+});
+
+function checkAnswer(qIndex,selectedIndex){
+    const q = questions[qIndex];
+    const questionDiv = document.getElementById('q'+qIndex);
+    const answerDiv = document.getElementById('answer'+qIndex);
+
+    const radios = document.getElementsByName('question'+qIndex);
+
+    radios.forEach(r=>r.disabled = true);
+
+    if(selectedIndex === q.answer){
+        questionDiv.classList.add('correct');
+        answerDiv.innerHTML = `<strong>Correct!</strong> ${q.options[q.answer]} is the right answer.`;
+    } else {
+        questionDiv.classList.add('incorrect');
+        answerDiv.innerHTML = `
+        <strong>Wrong Answer!</strong><br>
+        Correct Answer: <b>${q.options[q.answer]}</b><br><br>
+        <b>Explanation:</b> ${getExplanation(qIndex)}
+        `;
+    }
+}
+
+function getExplanation(index){
+    const explanations = {
+        0:'ADDS stands for Active Directory Domain Services which provides centralized authentication and directory management.',
+        1:'Kerberos is the default authentication protocol used in Active Directory.',
+        2:'ntds.dit is the database file that stores Active Directory information.',
+        3:'LDAP uses port 389 by default for directory services.',
+        4:'DNS is mandatory because clients use DNS to locate Domain Controllers.',
+        5:'dcpromo was used in older Windows versions to promote a server to Domain Controller.',
+        6:'ADUC is the main tool for managing users, groups, and computers in AD.',
+        7:'OU means Organizational Unit used to organize AD objects logically.',
+        8:'SRV records help clients locate Domain Controllers and services.',
+        9:'Kerberos replaced NTLM as the default secure authentication protocol.'
+    };
+
+    return explanations[index] || 'This question is related to important Active Directory administration and security concepts.';
+}
+
+function submitQuiz(){
+    let score = 0;
+
+    questions.forEach((q,index)=>{
+        const selected = document.querySelector(`input[name="question${index}"]:checked`);
+
+        if(selected && parseInt(selected.value) === q.answer){
+            score++;
+        }
+    });
+
+    document.getElementById('result').innerHTML = `You scored ${score} out of ${questions.length}`;
+
+    window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>

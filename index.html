@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>COSA MCQ Exam Portal</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    :root{
+      --bg:#050816;
+      --card:#0f172a;
+      --primary:#00c6ff;
+      --secondary:#0072ff;
+      --green:#00ff99;
+      --text:#ffffff;
+      --muted:#94a3b8;
+      --glass:rgba(255,255,255,0.06);
+      --border:rgba(255,255,255,0.1);
+    }
+
+    body{
+      font-family:'Poppins',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+      position:relative;
+    }
+
+    /* Animated Background */
+
+    body::before{
+      content:"";
+      position:fixed;
+      width:700px;
+      height:700px;
+      background:radial-gradient(circle,var(--primary),transparent 70%);
+      top:-200px;
+      left:-200px;
+      opacity:0.15;
+      animation:move1 10s infinite alternate;
+      z-index:-1;
+    }
+
+    body::after{
+      content:"";
+      position:fixed;
+      width:700px;
+      height:700px;
+      background:radial-gradient(circle,#00ff99,transparent 70%);
+      bottom:-250px;
+      right:-200px;
+      opacity:0.1;
+      animation:move2 12s infinite alternate;
+      z-index:-1;
+    }
+
+    @keyframes move1{
+      from{transform:translate(0,0);}
+      to{transform:translate(100px,50px);}
+    }
+
+    @keyframes move2{
+      from{transform:translate(0,0);}
+      to{transform:translate(-100px,-50px);}
+    }
+
+    .container{
+      width:95%;
+      max-width:1450px;
+      margin:auto;
+      padding:40px 20px 60px;
+    }
+
+    /* HERO */
+
+    .hero{
+      text-align:center;
+      margin-bottom:50px;
+      animation:fadeUp 1s ease;
+    }
+
+    .hero h1{
+      font-size:4rem;
+      font-weight:800;
+      line-height:1.2;
+      margin-bottom:20px;
+    }
+
+    .hero span{
+      background:linear-gradient(to right,#00c6ff,#00ff99);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .hero p{
+      max-width:850px;
+      margin:auto;
+      color:var(--muted);
+      font-size:1.1rem;
+      line-height:1.8;
+    }
+
+    .hero-buttons{
+      margin-top:30px;
+      display:flex;
+      justify-content:center;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      padding:15px 28px;
+      border:none;
+      border-radius:14px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+      text-decoration:none;
+      display:inline-block;
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg,#00c6ff,#0072ff);
+      color:white;
+      box-shadow:0 10px 25px rgba(0,114,255,0.3);
+    }
+
+    .btn-secondary{
+      background:rgba(255,255,255,0.06);
+      color:white;
+      border:1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn:hover{
+      transform:translateY(-4px) scale(1.03);
+    }
+
+    /* STATS */
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:25px;
+      margin-bottom:60px;
+    }
+
+    .stat-card{
+      background:var(--glass);
+      border:1px solid var(--border);
+      border-radius:24px;
+      padding:35px;
+      text-align:center;
+      backdrop-filter:blur(12px);
+      transition:0.4s;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .stat-card::before{
+      content:"";
+      position:absolute;
+      width:150px;
+      height:150px;
+      background:rgba(255,255,255,0.05);
+      border-radius:50%;
+      top:-50px;
+      right:-50px;
+    }
+
+    .stat-card:hover{
+      transform:translateY(-10px);
+      border-color:#00c6ff;
+      box-shadow:0 15px 40px rgba(0,198,255,0.15);
+    }
+
+    .stat-card h2{
+      font-size:2.8rem;
+      color:#00ff99;
+      margin-bottom:10px;
+    }
+
+    .stat-card p{
+      color:var(--muted);
+    }
+
+    /* SECTION */
+
+    .section-title{
+      font-size:2rem;
+      margin-bottom:25px;
+      font-weight:700;
+    }
+
+    /* SEARCH */
+
+    .search-box{
+      margin-bottom:35px;
+      display:flex;
+      justify-content:center;
+    }
+
+    .search-box input{
+      width:100%;
+      max-width:650px;
+      padding:18px 22px;
+      border:none;
+      outline:none;
+      border-radius:16px;
+      background:rgba(255,255,255,0.06);
+      color:white;
+      font-size:1rem;
+      border:1px solid rgba(255,255,255,0.08);
+      backdrop-filter:blur(10px);
+    }
+
+    .search-box input::placeholder{
+      color:#94a3b8;
+    }
+
+    /* GRID */
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(310px,1fr));
+      gap:28px;
+    }
+
+    /* CARD */
+
+    .card{
+      position:relative;
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:24px;
+      padding:30px;
+      overflow:hidden;
+      transition:0.4s ease;
+      backdrop-filter:blur(10px);
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      width:220px;
+      height:220px;
+      background:linear-gradient(to right,#00c6ff22,#00ff9922);
+      border-radius:50%;
+      top:-100px;
+      right:-100px;
+    }
+
+    .card:hover{
+      transform:translateY(-10px) scale(1.02);
+      border-color:#00c6ff;
+      box-shadow:0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .icon{
+      width:65px;
+      height:65px;
+      border-radius:18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:2rem;
+      background:linear-gradient(135deg,#00c6ff,#0072ff);
+      margin-bottom:20px;
+    }
+
+    .card h3{
+      font-size:1.3rem;
+      margin-bottom:12px;
+      font-weight:700;
+    }
+
+    .card p{
+      color:var(--muted);
+      line-height:1.7;
+      margin-bottom:22px;
+      min-height:90px;
+    }
+
+    .card a{
+      text-decoration:none;
+      padding:13px 22px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#00c6ff,#0072ff);
+      color:white;
+      font-weight:600;
+      transition:0.3s;
+    }
+
+    .card a:hover{
+      transform:scale(1.05);
+      background:linear-gradient(135deg,#00ff99,#00c853);
+    }
+
+    /* FOOTER */
+
+    .footer{
+      text-align:center;
+      margin-top:70px;
+      color:#94a3b8;
+      padding:30px 0;
+      border-top:1px solid rgba(255,255,255,0.08);
+    }
+
+    @keyframes fadeUp{
+      from{
+        opacity:0;
+        transform:translateY(40px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    /* MOBILE */
+
+    @media(max-width:768px){
+
+      .hero h1{
+        font-size:2.5rem;
+      }
+
+      .card p{
+        min-height:auto;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- HERO -->
+
+    <div class="hero">
+
+      <h1>
+        Master Your <span>COSA MCQ</span><br>
+        Exam Preparation
+      </h1>
+
+      <p>
+        Interactive MCQ Test Platform for Linux Administration, Windows Server,
+        Networking, Apache, Bash Scripting, Active Directory, PowerShell,
+        Security & System Administration.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#tests" class="btn btn-primary">Start Practice</a>
+        <a href="#" class="btn btn-secondary">Explore Topics</a>
+      </div>
+
+    </div>
+
+    <!-- STATS -->
+
+    <div class="stats">
+
+      <div class="stat-card">
+        <h2>18+</h2>
+        <p>Interactive MCQ Modules</p>
+      </div>
+
+      <div class="stat-card">
+        <h2>1500+</h2>
+        <p>Exam Questions</p>
+      </div>
+
+      <div class="stat-card">
+        <h2>100%</h2>
+        <p>Interview Focused</p>
+      </div>
+
+      <div class="stat-card">
+        <h2>24/7</h2>
+        <p>Practice Anytime</p>
+      </div>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search MCQ Module...">
+    </div>
+
+    <!-- SECTION -->
+
+    <h2 class="section-title" id="tests">Available MCQ Test Modules</h2>
+
+    <!-- GRID -->
+
+    <div class="grid" id="cardContainer">
+
+      <div class="card">
+        <div class="icon">🖥️</div>
+        <h3>Active Directory</h3>
+        <p>Practice ADDS, Group Policy, authentication and enterprise management concepts.</p>
+        <a href="active_directory_250_mcq_quiz_app.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🌐</div>
+        <h3>Apache Mastery</h3>
+        <p>Apache HTTP Server, virtual hosting, security and configuration practice.</p>
+        <a href="Apache_Mastery.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">💻</div>
+        <h3>Bash Scripting</h3>
+        <p>Loops, functions, shell scripting automation and Linux scripting logic.</p>
+        <a href="Bash_Scripting.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">⚙️</div>
+        <h3>Boot Process + GRUB</h3>
+        <p>Linux booting, GRUB troubleshooting and startup sequence concepts.</p>
+        <a href="Boot_Process_plus_GRUB.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">📡</div>
+        <h3>DNS + DHCP</h3>
+        <p>Networking fundamentals, scopes, leases and DNS records practice.</p>
+        <a href="dns_dhcp.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🔐</div>
+        <h3>File Permissions & ACL</h3>
+        <p>Linux file security, chmod, ACLs and ownership management.</p>
+        <a href="File_Permissions_And_ACL.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🧩</div>
+        <h3>Group Policy</h3>
+        <p>Windows Group Policy management and enterprise restrictions.</p>
+        <a href="group_policy_3.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🌍</div>
+        <h3>IIS Server</h3>
+        <p>Microsoft IIS configuration, hosting and web administration.</p>
+        <a href="IIS_5.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🐧</div>
+        <h3>Linux Commands</h3>
+        <p>Essential Linux administration commands and troubleshooting practice.</p>
+        <a href="Linux_Commands.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">💽</div>
+        <h3>Linux Disk Management</h3>
+        <p>LVM, RAID, partitions, fdisk and mounting concepts.</p>
+        <a href="Linux_Disk_Management.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">📂</div>
+        <h3>Linux DNS DHCP Samba</h3>
+        <p>Samba sharing, DHCP services and Linux DNS administration.</p>
+        <a href="Linux_DNS_DHCP_Samba.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">📧</div>
+        <h3>Linux Mail Server</h3>
+        <p>Postfix, Dovecot, SMTP, IMAP and POP3 server management.</p>
+        <a href="Linux_Mail_Server.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">👤</div>
+        <h3>Linux User Group</h3>
+        <p>User accounts, groups, sudo access and Linux authentication.</p>
+        <a href="Linux_User_Group.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🚀</div>
+        <h3>Master SysAdmin 300</h3>
+        <p>Complete mixed MCQ set for system administration interviews and exams.</p>
+        <a href="Master_SysAdmin_300.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">📶</div>
+        <h3>Networking Basics</h3>
+        <p>OSI model, subnetting, routing and switching fundamentals.</p>
+        <a href="Networking_Basics.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">📦</div>
+        <h3>Package Management</h3>
+        <p>APT, YUM, DNF and Linux package management practice.</p>
+        <a href="Package_Management.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">⚡</div>
+        <h3>PowerShell</h3>
+        <p>Windows automation and administration using PowerShell scripting.</p>
+        <a href="PowerShell.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🔗</div>
+        <h3>SSH & Networking</h3>
+        <p>SSH configuration, remote access and networking troubleshooting.</p>
+        <a href="SSH_And_Networking.html">Start Test →</a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🛡️</div>
+        <h3>Windows Server Backup</h3>
+        <p>Backup, restore, recovery and disaster management concepts.</p>
+        <a href="windows_server_backup.html">Start Test →</a>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      © 2026 COSA Interactive MCQ Exam Portal
+    </div>
+
+  </div>
+
+  <script>
+
+    const searchInput = document.getElementById("searchInput");
+    const cards = document.querySelectorAll(".card");
+
+    searchInput.addEventListener("keyup", function () {
+
+      const value = this.value.toLowerCase();
+
+      cards.forEach(card => {
+
+        const text = card.textContent.toLowerCase();
+
+        if(text.includes(value)){
+          card.style.display = "block";
+        }
+        else{
+          card.style.display = "none";
+        }
+
+      });
+
+    });
+
+  </script>
+
+</body>
+</html>

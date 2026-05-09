@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Package Management Mastery - 80 MCQ Trainer</title>
+<style>
+    :root {
+        --pkg-blue: #2c3e50;
+        --dnf-red: #cc0000;
+        --apt-purple: #7b1fa2;
+        --success: #2e7d32;
+        --danger: #c62828;
+        --bg: #000037;
+    }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 850px; width: 100%; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 6px solid var(--pkg-blue); }
+    
+    .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #555; }
+    .progress-outer { background: #dcdde1; height: 10px; border-radius: 5px; margin-bottom: 25px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--pkg-blue); width: 0%; transition: 0.4s ease-in-out; }
+
+    .q-box h2 { font-size: 1.25rem; color: #2f3640; line-height: 1.5; margin-bottom: 25px; }
+    
+    .opt { 
+        display: block; padding: 15px; margin-bottom: 12px; border: 2px solid #dcdde1; 
+        border-radius: 8px; cursor: pointer; transition: 0.2s; background: #fff; font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { border-color: var(--pkg-blue); background: #f1f2f6; }
+    
+    .opt.correct { background: #dff6dd !important; border-color: var(--success) !important; color: #1b5e20; font-weight: 600; }
+    .opt.wrong { background: #fde7e9 !important; border-color: var(--danger) !important; color: #b71c1c; }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; padding: 20px; border-radius: 8px; background: #e3f2fd; 
+        border-left: 5px solid #1976d2; display: none; animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #dcdde1; }
+    button { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s; }
+    .btn-next { background: var(--pkg-blue); color: white; }
+    .btn-next:hover { background: #1a252f; }
+    .btn-prev { background: #7f8c8d; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: var(--pkg-blue); margin: 15px 0; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="stats">
+            <span id="q-label">Question 1/80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Loading repository data...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Package Management Training Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which package management system is primarily used in Red Hat-based Linux distributions?", o:["APT", "RPM", "PACMAN", "PORTAGE"], a:1, e:"RPM (Red Hat Package Manager) is the core system for RHEL, CentOS, and Fedora."},
+    {q:"Which command is used to install an RPM package manually?", o:["rpm -i package.rpm", "rpm -r package.rpm", "rpm -u package.rpm", "rpm -q package.rpm"], a:0, e:"The -i option stands for install. It is used for local .rpm files."},
+    {q:"What does the rpm -q command do?", o:["Removes packages", "Queries installed packages", "Upgrades packages", "Verifies repositories"], a:1, e:"-q is for query. It checks if a specific package exists in the RPM database."},
+    {q:"Which tool automatically resolves dependencies in Red Hat-based systems?", o:["rpm", "chmod", "yum", "tar"], a:2, e:"YUM (Yellowdog Updater Modified) was built to handle dependency resolution automatically."},
+    {q:"Which package manager replaced YUM in newer Fedora and RHEL versions?", o:["DNF", "APT", "RPM2", "ZYPPER"], a:0, e:"DNF (Dandified YUM) is the modern successor to YUM with better performance."},
+    {q:"Which command installs a package using YUM?", o:["yum erase httpd", "yum install httpd", "yum query httpd", "yum search httpd.rpm"], a:1, e:"'yum install' fetches the package and all its requirements from the repos."},
+    {q:"Which command removes a package using YUM?", o:["yum delete package", "yum uninstall package", "yum erase package", "yum removeall package"], a:2, e:"'yum erase' (or 'yum remove') uninstalls the software from the system."},
+    {q:"Which command updates all packages in a YUM-based system?", o:["yum refresh", "yum upgrade", "yum renew", "yum install update"], a:1, e:"'yum upgrade' refreshes all installed packages to the latest repo version."},
+    {q:"What is the primary package manager in Debian-based distributions?", o:["RPM", "YUM", "APT", "DNF"], a:2, e:"APT (Advanced Package Tool) is used by Debian, Ubuntu, Linux Mint, etc."},
+    {q:"Which command updates the package index in APT?", o:["apt install", "apt update", "apt upgrade", "apt refresh"], a:1, e:"'apt update' syncs local metadata with the remote repositories."},
+    {q:"Which command upgrades installed packages in APT?", o:["apt repair", "apt fetch", "apt upgrade", "apt sync"], a:2, e:"'apt upgrade' performs the actual installation of new versions discovered by update."},
+    {q:"What is the function of apt install?", o:["Removes packages", "Installs packages", "Updates repositories", "Verifies packages"], a:1, e:"It downloads and installs packages along with their dependencies."},
+    {q:"Which RPM command verifies package integrity?", o:["rpm -v", "rpm -e", "rpm -K", "rpm -s"], a:2, e:"-K (checksig) verifies GPG signatures and MD5/SHA checksums."},
+    {q:"Which command removes a package using RPM?", o:["rpm -d", "rpm -e", "rpm -r", "rpm -x"], a:1, e:"-e stands for erase. It removes the package without handling dependencies."},
+    {q:"Which package manager automatically downloads dependencies?", o:["tar", "rpm only", "yum/dnf/apt", "gzip"], a:2, e:"Raw tools (rpm/dpkg) don't fetch dependencies; high-level tools (yum/apt) do."},
+    {q:"What is a dependency in package management?", o:["A backup file", "A required supporting package", "A kernel module", "A compressed archive"], a:1, e:"Software often relies on shared libraries or other tools to function."},
+    {q:"Which command displays information about an RPM package file?", o:["rpm -qf", "rpm -qpi", "rpm -qa", "rpm -ql"], a:1, e:"-qpi queries a (p)ackage file for (i)nformation before it is installed."},
+    {q:"Which command lists all installed RPM packages?", o:["rpm -qa", "rpm -qp", "rpm -ql", "rpm -qs"], a:0, e:"-qa (query all) outputs the entire list of installed packages."},
+    {q:"Which command lists files installed by an RPM package?", o:["rpm -qf", "rpm -ql", "rpm -qa", "rpm -qi"], a:1, e:"-ql (query list) shows every file path created by the package installation."},
+    {q:"Which repository file directory is commonly used in YUM/DNF systems?", o:["/etc/yum.repos.d/", "/var/apt/repos/", "/etc/packages/", "/usr/local/repos/"], a:0, e:"Repo definitions (.repo files) live in this directory on RHEL/CentOS/Fedora."},
+    {q:"Which file stores repository information in Debian-based systems?", o:["/etc/yum.conf", "/etc/apt/sources.list", "/var/repos.conf", "/etc/rpm.repo"], a:1, e:"sources.list is the main configuration file for APT sources."},
+    {q:"What does dnf update do?", o:["Removes repositories", "Updates package metadata only", "Updates installed packages", "Rebuilds RPM database"], a:2, e:"It updates packages. In DNF, 'update' and 'upgrade' are generally synonymous."},
+    {q:"Which command searches for packages using APT?", o:["apt locate", "apt find", "apt search", "apt query"], a:2, e:"'apt search' looks through names and descriptions in the package cache."},
+    {q:"Which command searches packages in YUM?", o:["yum find", "yum search", "yum locate", "yum grep"], a:1, e:"'yum search' queries the metadata for matching keywords."},
+    {q:"What is the role of repositories in package management?", o:["Store user passwords", "Store boot files", "Provide software packages", "Manage partitions"], a:2, e:"Repos are servers that host the actual software files and their metadata."},
+    {q:"Which command cleans cached metadata in YUM?", o:["yum flush", "yum clean all", "yum clear", "yum reset"], a:1, e:"'yum clean all' wipes out cached XML/sqlite metadata and headers."},
+    {q:"Which command removes unused dependencies in APT?", o:["apt cleanup", "apt autoremove", "apt purge", "apt clean-unused"], a:1, e:"'apt autoremove' deletes packages that were installed as deps but are no longer needed."},
+    {q:"Which command completely removes a package including configuration files in APT?", o:["apt erase", "apt purge", "apt delete", "apt wipe"], a:1, e:"'purge' removes the binary AND the config files from /etc/."},
+    {q:"What does rpm -ivh represent?", o:["Install, verify, help", "Install, verbose, hash", "Install, validate, hardlink", "Install, version, host"], a:1, e:"v=verbose (details), h=hash marks (visual progress bar)."},
+    {q:"Which command upgrades an RPM package?", o:["rpm -u", "rpm -i", "rpm -e", "rpm -r"], a:0, e:"-u (or -U) upgrades the package, removing the old version after installing the new one."},
+    {q:"Which command checks dependencies of an RPM package before installation?", o:["rpm -deps", "rpm -qpR", "rpm -R", "rpm -check"], a:1, e:"-qpR queries a (p)ackage file for its (R)equirements/dependencies."},
+    {q:"Which package format is used in Debian systems?", o:[".rpm", ".deb", ".tar", ".pkg"], a:1, e:"Debian packages end in the .deb extension."},
+    {q:"Which command installs a local .deb package?", o:["apt install ./package.deb", "rpm -i package.deb", "yum install package.deb", "dnf install-rpm"], a:0, e:"Modern APT can install local files and automatically fetch deps from the internet."},
+    {q:"Which command displays package information using APT?", o:["apt details", "apt info", "apt show", "apt package"], a:2, e:"'apt show' provides the version, maintainer, description, and more."},
+    {q:"What is the advantage of DNF over YUM?", o:["Worse dependency handling", "Improved performance", "No repositories", "No package verification"], a:1, e:"DNF was rewritten for better memory usage and faster dependency resolution."},
+    {q:"Which command rebuilds the RPM database?", o:["rpm --rebuilddb", "rpm --fixdb", "rpm --repair", "rpm --database-reset"], a:0, e:"Useful if the RPM database (/var/lib/rpm) becomes corrupted."},
+    {q:"Which command shows package dependencies in APT?", o:["apt depends", "apt requires", "apt packages", "apt repo"], a:0, e:"'apt depends' shows everything the package needs to run."},
+    {q:"Which command updates repository metadata in DNF?", o:["dnf updateinfo", "dnf makecache", "dnf metadata", "dnf cache-update"], a:1, e:"'dnf makecache' manually forces a refresh of the local metadata cache."},
+    {q:"What does package verification help detect?", o:["Hardware failure", "File corruption or modification", "IP conflicts", "Firewall issues"], a:1, e:"It compares the installed files against the original metadata (size, MD5, etc)."},
+    {q:"Which command verifies installed RPM packages?", o:["rpm -V", "rpm -K", "rpm -C", "rpm -verifydb"], a:0, e:"-V (verify) checks if files have been tampered with since installation."},
+    {q:"Which command removes cached downloaded .deb packages?", o:["apt purge-cache", "apt clean", "apt flush", "apt wipe"], a:1, e:"'apt clean' clears out /var/cache/apt/archives/ to save space."},
+    {q:"Which package manager is command-line based?", o:["RPM", "APT", "DNF", "All of the above"], a:3, e:"Almost all native Linux package managers are primarily CLI-driven."},
+    {q:"Which command installs package groups in YUM?", o:["yum groupinstall", "yum multiinstall", "yum bundle", "yum packageset"], a:0, e:"'groupinstall' handles bundles like 'Development Tools' or 'Web Server'."},
+    {q:"Which command lists enabled repositories in DNF?", o:["dnf repolist", "dnf repos", "dnf sources", "dnf repo-show"], a:0, e:"'repolist' shows which repos the system is currently looking at."},
+    {q:"Which command upgrades a single package in APT?", o:["apt update package", "apt install --only-upgrade package", "apt patch package", "apt refresh package"], a:1, e:"This specific flag ensures you only upgrade if it's already installed."},
+    {q:"What happens if dependencies are missing during RPM installation?", o:["RPM ignores them", "Installation fails", "System reboots", "Dependencies are auto-downloaded"], a:1, e:"RPM will throw a 'failed dependencies' error and stop."},
+    {q:"Which command checks available updates in YUM?", o:["yum updates", "yum check-update", "yum list-upgrades", "yum pending"], a:1, e:"Returns a list of all packages with pending updates."},
+    {q:"Which command displays installed packages using APT?", o:["apt installed", "apt list --installed", "apt packages", "apt all"], a:1, e:"Lists every package currently tracked in the system's status file."},
+    {q:"What is the purpose of GPG keys in package management?", o:["Compress packages", "Encrypt passwords", "Verify package authenticity", "Configure repositories"], a:2, e:"Keys ensure that the package hasn't been altered by a 3rd party."},
+    {q:"Which command imports a GPG key in RPM systems?", o:["rpm --import", "rpm --gpg", "rpm --trust", "rpm --verify-key"], a:0, e:"Imports a public key so RPM can trust a repository."},
+    {q:"Which command displays repository configuration in YUM?", o:["yum repoinfo", "yum repo-show", "yum config", "yum source"], a:0, e:"'repoinfo' gives a detailed look at repo status and settings."},
+    {q:"Which command downloads packages without installing them in APT?", o:["apt fetch", "apt download", "apt getpkg", "apt cache-save"], a:1, e:"Useful for getting a .deb file for manual transfer to another machine."},
+    {q:"What does apt full-upgrade do?", o:["Only updates metadata", "Upgrades packages with dependency changes", "Removes all packages", "Reinstalls the OS"], a:1, e:"It can delete old packages to make room for new dependencies during upgrade."},
+    {q:"Which command displays package history in DNF?", o:["dnf history", "dnf logs", "dnf audit", "dnf package-log"], a:0, e:"'dnf history' shows past transactions (install, remove, update)."},
+    {q:"Which command can undo a DNF transaction?", o:["dnf rollback", "dnf undo", "dnf history undo", "dnf revert"], a:2, e:"'dnf history undo <id>' attempts to reverse a specific change."},
+    {q:"Which tool is lower level among these?", o:["APT", "YUM", "DNF", "RPM"], a:3, e:"RPM is the core engine; YUM and DNF are front-ends that manage RPM."},
+    {q:"Which command displays the package providing a file in RPM systems?", o:["rpm -qf", "rpm -ql", "rpm -qa", "rpm -qi"], a:0, e:"-qf (query file) tells you which package 'owns' a particular binary or config."},
+    {q:"Which command displays package cache statistics in APT?", o:["apt cache-info", "apt-cache stats", "apt status-cache", "apt report"], a:1, e:"Shows the size and health of the local APT metadata cache."},
+    {q:"What is a repository mirror?", o:["A backup partition", "A duplicate server containing repository data", "A package installer", "A compression tool"], a:1, e:"Mirrors reduce load on the main server and speed up local downloads."},
+    {q:"Which command lists available package groups in YUM?", o:["yum grouplist", "yum groupshow", "yum listgroups", "yum packagegroup"], a:0, e:"Shows all available package clusters defined by the repo."},
+    {q:"Which command reinstalls a package in DNF?", o:["dnf reinstall", "dnf repair", "dnf restore", "dnf package-fix"], a:0, e:"Forces an overwrite of the package files to fix corruption."},
+    {q:"Which command simulates an upgrade in APT without applying changes?", o:["apt preview-upgrade", "apt simulate", "apt -s upgrade", "apt dry-run"], a:2, e:"-s stands for simulation (dry-run)."},
+    {q:"Which RPM command checks package signatures?", o:["rpm -K", "rpm -S", "rpm -sig", "rpm -check"], a:0, e:"-K is the standard verification flag."},
+    {q:"Which command removes orphaned dependencies in DNF?", o:["dnf autoremove", "dnf purge", "dnf cleanup", "dnf remove-unused"], a:0, e:"Cleans up libraries that were once needed but are now abandoned."},
+    {q:"Which package manager is commonly used in Ubuntu?", o:["RPM", "YUM", "APT", "DNF"], a:2, e:"Ubuntu is based on Debian and strictly uses APT."},
+    {q:"Which command displays detailed package information in RPM?", o:["rpm -qi", "rpm -qa", "rpm -ql", "rpm -qp"], a:0, e:"-qi (query info) shows the summary, license, and install date."},
+    {q:"What is the purpose of apt-cache search?", o:["Remove packages", "Search package cache", "Upgrade packages", "Verify packages"], a:1, e:"It scans the local metadata cache for matching keywords."},
+    {q:"Which command locks a package version in DNF systems?", o:["dnf freeze", "dnf lock", "dnf versionlock", "dnf hold"], a:2, e:"'versionlock' prevents a package from being automatically upgraded."},
+    {q:"Which command displays enabled and disabled repositories in YUM?", o:["yum repolist all", "yum repo-all", "yum repos", "yum sources"], a:0, e:"'repolist all' shows every repo known to the system."},
+    {q:"Which package management tool is best for automation scripts in Debian systems?", o:["apt", "apt-get", "rpm", "tar"], a:1, e:"apt-get is the 'stable' tool meant for non-interactive scripting."},
+    {q:"Which command checks for broken dependencies in APT?", o:["apt repair", "apt --fix-broken install", "apt broken-check", "apt fixdeps"], a:1, e:"Commonly used to finish an interrupted installation."},
+    {q:"Which command displays package changelog in RPM systems?", o:["rpm -qc", "rpm -q --changelog", "rpm -log", "rpm -history"], a:1, e:"Shows the developer's notes about what changed in each version."},
+    {q:"Which package manager supports rollback functionality natively through transaction history?", o:["RPM", "DNF", "tar", "gzip"], a:1, e:"DNF keeps a history database that allows reverting transactions."},
+    {q:"What is the role of metadata in repositories?", o:["Booting the system", "Managing hardware", "Describing package information", "Encrypting files"], a:2, e:"Metadata tells the manager where to find packages and what they need."},
+    {q:"Which command upgrades only security patches in YUM-based systems?", o:["yum security", "yum update-minimal --security", "yum patch", "yum secure-upgrade"], a:1, e:"Selective patching allows staying secure without upgrading major versions."},
+    {q:"Which command displays package dependencies in RPM for installed packages?", o:["rpm -qR", "rpm -deps", "rpm -requires", "rpm -req"], a:0, e:"-qR (query requires) lists the dependencies of an already-installed pkg."},
+    {q:"Which command updates package lists and upgrades packages together in APT?", o:["apt update && apt upgrade", "apt install update", "apt repair", "apt fetch-upgrade"], a:0, e:"The standard two-step process for updating a Debian system."},
+    {q:"Which command removes a repository package in RPM systems?", o:["rpm -repo-remove", "rpm -e", "rpm -rrepo", "rpm --delete-repo"], a:1, e:"A repository package (rpm) is removed just like any other package."},
+    {q:"Which package manager is commonly associated with .rpm files?", o:["RPM", "APT", "dpkg", "snap"], a:0, e:"RPM (Red Hat Package Manager) handles the .rpm binary format."},
+    {q:"Why are package managers important in Linux administration?", o:["They only compress files", "They manage software installation, updates, and dependencies", "They replace the kernel", "They manage BIOS settings"], a:1, e:"They automate the complex task of software lifecycle management."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'block';
+        document.getElementById('f-score').innerText = `${score}/${quizData.length}`;
+        const pct = (score / quizData.length) * 100;
+        document.getElementById('f-msg').innerText = pct > 80 ? "Package Master! You're ready to manage enterprise Linux environments." : "Good progress! Review repository management and RPM/APT flags to improve.";
+    } else {
+        loadQ();
+    }
+}
+
+loadQ();
+</script>
+</body>
+</html>

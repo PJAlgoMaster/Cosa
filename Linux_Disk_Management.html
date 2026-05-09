@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disk Management & LVM - 80 MCQ Trainer</title>
+<style>
+    :root {
+        --disk-gray: #2d3436;
+        --disk-blue: #0984e3;
+        --success: #27ae60;
+        --danger: #d63031;
+        --bg: #000037;
+    }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 850px; width: 100%; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 6px solid var(--disk-gray); }
+    
+    .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #636e72; }
+    .progress-outer { background: #b2bec3; height: 10px; border-radius: 5px; margin-bottom: 25px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--disk-blue); width: 0%; transition: 0.4s ease-in-out; }
+
+    .q-box h2 { font-size: 1.25rem; color: #2d3436; line-height: 1.5; margin-bottom: 25px; }
+    
+    .opt { 
+        display: block; padding: 15px; margin-bottom: 12px; border: 2px solid #b2bec3; 
+        border-radius: 8px; cursor: pointer; transition: 0.2s; background: #fff; font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { border-color: var(--disk-blue); background: #f1f2f6; }
+    
+    .opt.correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: 600; }
+    .opt.wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; padding: 20px; border-radius: 8px; background: #eef2f7; 
+        border-left: 5px solid var(--disk-blue); display: none; animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #b2bec3; }
+    button { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s; }
+    .btn-next { background: var(--disk-gray); color: white; }
+    .btn-next:hover { background: #000; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: var(--disk-blue); margin: 15px 0; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="stats">
+            <span id="q-label">Question 1/80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Scanning storage devices...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Disk & LVM Certification Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Restart Trainer</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which command is primarily used in Linux to create and manage partitions on MBR disks?", o:["mkfs", "fdisk", "mount", "df"], a:1, e:"fdisk is the standard tool for MBR partitions. gdisk is used for GPT."},
+    {q:"Which partition table format supports disks larger than 2 TB?", o:["FAT", "ext4", "MBR", "GPT"], a:3, e:"GPT (GUID Partition Table) overcomes the 2TB limit of MBR and supports up to 128 partitions."},
+    {q:"What is the maximum number of primary partitions supported by MBR?", o:["2", "4", "8", "128"], a:1, e:"MBR supports a maximum of 4 primary partitions."},
+    {q:"Which command displays block devices and partition information in a tree-like format?", o:["mount", "lsblk", "fdisk", "du"], a:1, e:"lsblk (list block devices) provides a clear hierarchical view of disks and their mount points."},
+    {q:"Which Linux command is used to mount a filesystem?", o:["df", "fdisk", "mount", "pvcreate"], a:2, e:"The mount command attaches a formatted partition to a specific directory in the Linux tree."},
+    {q:"Which command shows disk space usage of mounted filesystems?", o:["du -sh", "df -h", "lsblk", "mount"], a:1, e:"df (disk free) shows the space usage of the entire filesystem."},
+    {q:"Which command displays the total size of a directory in human-readable form?", o:["du -sh", "df -h", "lsblk", "mount"], a:0, e:"du (disk usage) calculates space used by specific files or directories."},
+    {q:"What does LVM stand for in Linux?", o:["Logical Volume Manager", "Linux Volume Monitor", "Logical Virtual Mount", "Linux Virtual Memory"], a:0, e:"LVM allows for flexible resizing of partitions and pooling multiple disks."},
+    {q:"Which command initializes a disk or partition for use in LVM?", o:["lvcreate", "vgcreate", "pvcreate", "mount"], a:2, e:"pvcreate (Physical Volume create) is the first step in LVM setup."},
+    {q:"Which command creates a Volume Group in LVM?", o:["pvcreate", "vgcreate", "lvcreate", "fdisk"], a:1, e:"vgcreate pools one or more Physical Volumes into a Volume Group."},
+    {q:"Which command creates a Logical Volume?", o:["lvcreate", "vgcreate", "pvcreate", "lsblk"], a:0, e:"lvcreate carves out space from a VG to create a usable volume for filesystems."},
+    {q:"Which partition table is considered newer and more reliable?", o:["FAT32", "MBR", "GPT", "ext3"], a:2, e:"GPT includes redundancy by storing partition table headers at the beginning and end of the disk."},
+    {q:"Which utility is mainly recommended for GPT partition management?", o:["mount", "gdisk", "du", "df"], a:1, e:"gdisk is the GPT-aware version of the classic fdisk tool."},
+    {q:"What is the full form of RAID?", o:["Redundant Array of Independent Disks", "Rapid Access Integrated Disk", "Random Array of Internal Disks", "Redundant Access Integrated Drive"], a:0, e:"RAID is used for data redundancy and/or performance enhancement."},
+    {q:"Which RAID level provides striping without redundancy?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 10"], a:0, e:"RAID 0 splits data across disks but has zero fault tolerance."},
+    {q:"Which RAID level provides mirroring?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 6"], a:1, e:"RAID 1 copies data exactly to two or more disks."},
+    {q:"Which RAID level requires at least three disks?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 10"], a:2, e:"RAID 5 requires minimum 3 disks to distribute parity data."},
+    {q:"What is the purpose of an LVM snapshot?", o:["Format partitions", "Compress filesystems", "Create a point-in-time copy", "Mount storage"], a:2, e:"Snapshots are frozen copies of an LV, perfect for backups without downtime."},
+    {q:"Which command displays mounted filesystems?", o:["mount", "lsblk", "du", "pvcreate"], a:0, e:"Typing 'mount' without options lists all active mounts."},
+    {q:"Which Linux directory is commonly used as a mount point?", o:["/root", "/mnt", "/boot", "/etc"], a:1, e:"/mnt is the temporary mount point directory, while /media is for removable devices."},
+    {q:"What is the primary limitation of MBR?", o:["Supports unlimited partitions", "No boot support", "2 TB disk size limit", "Cannot format disks"], a:2, e:"MBR uses 32-bit sector addressing, capping disk recognition at 2TB."},
+    {q:"Which file stores filesystem mount information for automatic mounting at boot?", o:["/etc/passwd", "/etc/group", "/etc/fstab", "/boot/grub.cfg"], a:2, e:"/etc/fstab (file system table) is critical for system startup."},
+    {q:"Which command can show partition details of a disk?", o:["fdisk -l", "du -sh", "df -h", "pvcreate"], a:0, e:"The -l (list) flag prints the partition tables for specified devices."},
+    {q:"Which RAID level offers both redundancy and performance improvement?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 10"], a:3, e:"RAID 10 is a 'stripe of mirrors', combining RAID 1 and RAID 0."},
+    {q:"What does a Physical Volume represent in LVM?", o:["Mounted filesystem", "Raw storage device prepared for LVM", "Logical partition", "Swap memory"], a:1, e:"A PV is the lowest layer of LVM, essentially a raw disk 'labeled' for LVM use."},
+    {q:"Which component of LVM pools storage from Physical Volumes?", o:["Logical Volume", "Volume Group", "Filesystem", "Mount Point"], a:1, e:"The Volume Group (VG) is the storage pool created from PVs."},
+    {q:"What is stored inside a Logical Volume?", o:["Bootloader only", "Filesystem and data", "BIOS settings", "RAID metadata only"], a:1, e:"LVs are formatted with filesystems (ext4, XFS) just like traditional partitions."},
+    {q:"Which command is useful for checking available disk space?", o:["df -h", "lsblk", "mount", "pvcreate"], a:0, e:"df -h is the standard way to check free space in human-readable terms."},
+    {q:"Which RAID level can survive one disk failure using parity?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 0+1"], a:2, e:"RAID 5 uses distributed parity to rebuild data if one disk fails."},
+    {q:"What happens if one disk fails in RAID 0?", o:["Data remains safe", "Only one file is lost", "Entire array data may be lost", "System automatically repairs"], a:2, e:"Because data is striped without parity, one disk loss breaks the whole array."},
+    {q:"Which command is commonly used to format a filesystem?", o:["mkfs", "mount", "lsblk", "du"], a:0, e:"mkfs (make filesystem) creates structures like ext4 or xfs on a partition."},
+    {q:"What is the advantage of GPT over MBR regarding partitions?", o:["Only 2 partitions supported", "Unlimited swap support", "Supports many partitions", "No bootloader required"], a:2, e:"GPT supports up to 128 primary partitions natively."},
+    {q:"Which command creates a snapshot in LVM?", o:["lvcreate --snapshot", "vgcreate --snapshot", "pvcreate --snapshot", "mount --snapshot"], a:0, e:"Snapshots are special types of Logical Volumes created with lvcreate."},
+    {q:"Why are LVM snapshots useful before upgrades?", o:["They improve CPU performance", "They allow rollback if problems occur", "They encrypt data", "They increase RAM"], a:1, e:"If an upgrade breaks the system, you can revert to the snapshot state."},
+    {q:"Which command displays UUIDs of block devices?", o:["blkid", "du", "mount", "fdisk"], a:0, e:"blkid (block ID) provides unique identifiers for use in /etc/fstab."},
+    {q:"Which filesystem mounting option makes a filesystem read-only?", o:["rw", "exec", "ro", "auto"], a:2, e:"'ro' stands for read-only."},
+    {q:"Which directory usually contains temporary mounted media devices?", o:["/boot", "/media", "/etc", "/var"], a:1, e:"External drives (USB/CD) are usually auto-mounted under /media."},
+    {q:"Which RAID level provides the fastest performance but no fault tolerance?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 6"], a:0, e:"RAID 0 is designed purely for speed via striping."},
+    {q:"Which command shows filesystem type and mount point together?", o:["lsblk -f", "du -sh", "pvcreate", "lvcreate"], a:0, e:"lsblk -f adds information about the filesystem type (FSTYPE) and UUID."},
+    {q:"Which command is used to unmount a filesystem?", o:["mount -u", "umount", "unmount", "fdisk -u"], a:1, e:"Note the spelling: 'umount' (no 'n')."},
+    {q:"Which RAID level uses double parity?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 6"], a:3, e:"RAID 6 can survive the simultaneous loss of two disks."},
+    {q:"Which partition type is required for UEFI booting?", o:["Swap partition", "Extended partition", "EFI System Partition", "RAID partition"], a:2, e:"The ESP (EFI System Partition) formatted in FAT32 contains the .efi boot files."},
+    {q:"Which command resizes a Logical Volume?", o:["lvextend", "pvcreate", "vgcreate", "du"], a:0, e:"lvextend increases the capacity of an LV."},
+    {q:"Which command reduces the size of a Logical Volume?", o:["lvreduce", "lvremove", "pvremove", "mount"], a:0, e:"lvreduce shrinks an LV. Warning: Dangerous if the filesystem isn't shrunk first!"},
+    {q:"What is the risk of using lvreduce incorrectly?", o:["CPU overheating", "Data loss", "Network failure", "Kernel panic only"], a:1, e:"If the LV becomes smaller than the filesystem it contains, data is destroyed."},
+    {q:"Which command removes a Logical Volume?", o:["lvremove", "vgremove", "pvremove", "fdisk"], a:0, e:"lvremove deletes the LV; ensure it is unmounted first."},
+    {q:"What is the purpose of df -h option -h?", o:["Hide files", "Human-readable output", "Hexadecimal display", "Home directory only"], a:1, e:"-h converts raw bytes into G, M, or K for easy reading."},
+    {q:"Which RAID level duplicates identical data on multiple disks?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 6"], a:1, e:"RAID 1 is purely mirroring."},
+    {q:"Which command can verify whether a filesystem is mounted?", o:["mount", "lvcreate", "vgcreate", "pvcreate"], a:0, e:"Checking the output of 'mount' or 'findmnt' confirms active mounts."},
+    {q:"Which Linux tool is better for GPT disks than fdisk?", o:["mkfs", "gdisk", "mount", "du"], a:1, e:"gdisk was specifically built for the GPT standard."},
+    {q:"Which storage technology allows dynamic resizing of volumes?", o:["RAID", "MBR", "LVM", "FAT32"], a:2, e:"LVM (Logical Volume Management) allows adding disks to a pool and growing volumes online."},
+    {q:"What is the main purpose of mounting?", o:["Encrypt partitions", "Connect filesystem to directory structure", "Create RAID", "Delete partitions"], a:1, e:"In Linux, you don't access disks by drive letters (C:); you mount them to folders."},
+    {q:"Which command displays partition UUIDs?", o:["blkid", "fdisk", "df", "mount"], a:0, e:"UUIDs are the most reliable way to identify disks in config files."},
+    {q:"What is the default filesystem commonly used in modern Linux systems?", o:["FAT16", "NTFS", "ext4", "exFAT"], a:2, e:"Most distros default to ext4 or XFS for the root filesystem."},
+    {q:"Which RAID level provides fault tolerance with minimum disk usage overhead?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 10"], a:2, e:"RAID 5 sacrifices only one disk's worth of space for parity regardless of array size."},
+    {q:"Which command displays all available block storage devices?", o:["lsblk", "du", "df", "pvcreate"], a:0, e:"lsblk is the best tool for an overview of all disk physical and logical layers."},
+    {q:"Which LVM component directly stores the filesystem?", o:["PV", "VG", "LV", "RAID"], a:2, e:"The Logical Volume (LV) is the 'virtual partition' that holds the data."},
+    {q:"Which command removes a Volume Group?", o:["lvremove", "vgremove", "pvremove", "mount"], a:1, e:"vgremove deletes the group after LVs have been removed."},
+    {q:"Which command removes a Physical Volume from LVM?", o:["lvremove", "vgremove", "pvremove", "fdisk"], a:2, e:"pvremove wipes the LVM metadata from the disk header."},
+    {q:"Which RAID level offers highest redundancy but lowest storage efficiency?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 6"], a:1, e:"RAID 1 mirrors 100% of data, so you lose 50% of your total disk capacity."},
+    {q:"Which file system feature helps recover from crashes?", o:["Mirroring", "Journaling", "Striping", "Compression"], a:1, e:"Journaling (like in ext4/xfs) keeps a log of changes to prevent metadata corruption after power loss."},
+    {q:"Which partition style is mandatory for disks booting in pure UEFI mode?", o:["MBR", "GPT", "FAT", "ext2"], a:1, e:"UEFI requires a GPT partition table to locate the EFI System Partition."},
+    {q:"Which command checks disk usage of a specific directory?", o:["du -sh", "fdisk -l", "mount", "pvcreate"], a:0, e:"du -s (summary) -h (human) is the go-to for folder size checks."},
+    {q:"Which command displays mounted filesystem usage percentage?", o:["df -h", "lvcreate", "vgcreate", "fdisk"], a:0, e:"df -h shows the '%' column for disk utilization."},
+    {q:"Which RAID level can survive failure of two disks?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 6"], a:3, e:"RAID 6 uses two sets of parity for extra safety."},
+    {q:"What is the primary purpose of mount -a?", o:["Remove all mounts", "Mount all filesystems in /etc/fstab", "Create partitions", "Show mounted devices only"], a:1, e:"Administrators use this to verify fstab entries without rebooting."},
+    {q:"Which command creates a new filesystem?", o:["mkfs", "fdisk", "lsblk", "du"], a:0, e:"mkfs.ext4 /dev/sdb1, for example, puts a filesystem on the partition."},
+    {q:"What is the main purpose of RAID?", o:["Increase RAM", "Improve storage reliability/performance", "Encrypt data only", "Compress filesystems"], a:1, e:"RAID stands for Redundant Array of Independent Disks; it's about uptime and speed."},
+    {q:"Which command is useful for viewing Logical Volumes?", o:["lvs", "pvs", "vgs", "fdisk"], a:0, e:"lvs (Logical Volume status) provides a concise report of all LVs."},
+    {q:"Which command displays Volume Groups?", o:["lvs", "pvs", "vgs", "du"], a:2, e:"vgs (Volume Group status) lists all VGs and their total/free space."},
+    {q:"Which command displays Physical Volumes?", o:["lvs", "pvs", "vgs", "mount"], a:1, e:"pvs (Physical Volume status) shows the physical disks attached to LVM."},
+    {q:"Which RAID level has no redundancy and no fault tolerance?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 6"], a:0, e:"RAID 0 is for speed only; if one drive dies, all data is gone."},
+    {q:"Which command can create partitions interactively?", o:["fdisk", "mount", "du", "df"], a:0, e:"fdisk opens an interactive menu using single-letter commands (n for new, d for delete, w for write)."},
+    {q:"Which command is used to safely detach a filesystem?", o:["umount", "fdisk", "lsblk", "pvcreate"], a:0, e:"Always 'umount' before pulling out a USB drive to prevent corruption."},
+    {q:"Which Linux storage feature allows combining multiple disks into one pool?", o:["Swap", "LVM", "BIOS", "ext2"], a:1, e:"LVM creates a 'pool' of storage (VG) that spans physical disks."},
+    {q:"Which command can extend a filesystem after enlarging an LV?", o:["resize2fs", "fdisk", "du", "mount"], a:0, e:"lvextend grows the 'container', while resize2fs grows the actual 'data structure' inside it."},
+    {q:"What is a major advantage of GPT?", o:["Only four partitions", "Partition table redundancy", "No boot support", "Cannot use UEFI"], a:1, e:"GPT stores its table at both ends of the disk to survive header corruption."},
+    {q:"Which command can show both LVM and normal partitions?", o:["lsblk", "lvcreate", "vgcreate", "pvcreate"], a:0, e:"lsblk clearly labels LVM volumes differently than physical partitions."},
+    {q:"Which RAID level combines mirroring and striping?", o:["RAID 0", "RAID 1", "RAID 5", "RAID 10"], a:3, e:"RAID 10 provides the speed of 0 and the safety of 1."},
+    {q:"Which Linux command is most useful for checking filesystem free space during troubleshooting?", o:["du -sh", "df -h", "lvcreate", "vgcreate"], a:1, e:"df -h is the first command a SysAdmin runs when a system complains about being 'out of space'."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'block';
+        document.getElementById('f-score').innerText = `${score}/${quizData.length}`;
+        const pct = (score / quizData.length) * 100;
+        document.getElementById('f-msg').innerText = pct > 80 ? "Storage Expert! You have a deep understanding of Linux Disk Management." : "Good progress! Review LVM and RAID concepts to master Linux storage.";
+    } else {
+        loadQ();
+    }
+}
+
+loadQ();
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Networking Basics - 150 MCQ Interactive Trainer</title>
+<style>
+    :root {
+        --net-blue: #005a9e;
+        --net-dark: #201f1e;
+        --success: #107c10;
+        --danger: #a4262c;
+        --bg: #000037;
+    }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 850px; width: 100%; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border-top: 5px solid var(--net-blue); }
+    
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 600; color: #323130; }
+    .progress-wrap { background: #edebe9; height: 10px; border-radius: 5px; margin-bottom: 25px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--net-blue); width: 0%; transition: 0.4s cubic-bezier(0.1, 0.9, 0.2, 1); }
+
+    .question-box h2 { font-size: 1.3rem; color: var(--net-dark); margin-bottom: 25px; line-height: 1.5; }
+    
+    .opt { 
+        display: block; padding: 15px 20px; margin-bottom: 12px; border: 1px solid #8a8886; 
+        border-radius: 4px; cursor: pointer; transition: 0.2s; background: #fff; font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { border-color: var(--net-blue); background: #f3f9ff; }
+    
+    .opt.correct { background: #dff6dd !important; border-color: var(--success) !important; color: #107c10; font-weight: 600; }
+    .opt.wrong { background: #fde7e9 !important; border-color: var(--danger) !important; color: #a4262c; }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; padding: 20px; border-radius: 4px; background: #f0f4f7; 
+        border-left: 4px solid var(--net-blue); display: none; animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav-bar { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #edebe9; }
+    button { padding: 12px 30px; border: none; border-radius: 2px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 1rem; }
+    .next { background: var(--net-blue); color: white; }
+    .next:hover { background: #004578; }
+    .prev { background: #fff; color: #323130; border: 1px solid #8a8886; }
+    .prev:hover:not(:disabled) { background: #f3f2f1; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #results { text-align: center; display: none; padding: 40px 0; }
+    .score-txt { font-size: 4rem; color: var(--net-blue); font-weight: 700; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-container">
+        <div class="header">
+            <span id="q-idx">Question 1/150</span>
+            <span id="live-score">Score: 0</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="p-bar"></div></div>
+
+        <div class="question-box">
+            <h2 id="q-text">Loading question...</h2>
+            <div id="opt-container"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav-bar">
+            <button class="prev" id="btn-prev" onclick="move(-1)">Previous</button>
+            <button class="next" id="btn-next" onclick="move(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="results">
+        <h1>Network Certification Prep Complete!</h1>
+        <div class="score-txt" id="final-score">0</div>
+        <p id="msg" style="font-size: 1.2rem; margin-bottom: 30px;"></p>
+        <button class="next" onclick="location.reload()">Restart Training</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which of the following is the correct range for Class A IPv4 addresses?", o:["128.0.0.0 – 191.255.255.255", "1.0.0.0 – 126.255.255.255", "192.0.0.0 – 223.255.255.255", "224.0.0.0 – 239.255.255.255"], a:1, e:"Class A addresses use the first octet for the network. Range is 1-126 (127 is loopback)."},
+    {q:"Which IP class provides the maximum number of hosts per network?", o:["Class C", "Class B", "Class D", "Class A"], a:3, e:"Class A uses 24 bits for hosts, allowing ~16 million addresses per network."},
+    {q:"Which of the following subnet masks belongs to a Class C network by default?", o:["255.0.0.0", "255.255.0.0", "255.255.255.0", "255.255.255.255"], a:2, e:"Class C uses the first 24 bits (3 octets) for the network."},
+    {q:"What is the primary purpose of subnetting?", o:["To increase internet speed", "To divide a network into smaller logical networks", "To replace routers", "To eliminate IP addressing"], a:1, e:"Subnetting improves performance, security, and reduces broadcast traffic."},
+    {q:"Which of the following is a private IPv4 address?", o:["8.8.8.8", "172.20.5.1", "200.1.1.1", "150.10.10.10"], a:1, e:"Private Class B range is 172.16.0.0 to 172.31.255.255."},
+    {q:"Which protocol is commonly used to securely connect remote users to a private network?", o:["FTP", "VPN", "DHCP", "DNS"], a:1, e:"VPN creates an encrypted tunnel over the public internet."},
+    {q:"What does CIDR stand for?", o:["Classless Internet Domain Routing", "Classless Inter-Domain Routing", "Central Internet Data Routing", "Controlled Inter-Domain Routing"], a:1, e:"CIDR allows flexible allocation of IPs using prefix notation."},
+    {q:"Which CIDR notation represents the subnet mask 255.255.255.0?", o:["/16", "/8", "/24", "/32"], a:2, e:"255.255.255.0 equals 24 bits set to 1 in binary."},
+    {q:"How many usable host addresses are available in a /24 subnet?", o:["254", "256", "255", "252"], a:0, e:"256 total minus network and broadcast addresses equals 254."},
+    {q:"Which IPv4 address is reserved for loopback testing?", o:["255.255.255.255", "127.0.0.1", "0.0.0.0", "224.0.0.1"], a:1, e:"127.0.0.1 is the localhost used to test the TCP/IP stack."},
+    {q:"Which port number is used by HTTP?", o:["21", "80", "25", "110"], a:1, e:"HTTP uses port 80 for unencrypted web communication."},
+    {q:"HTTPS commonly uses which port?", o:["443", "23", "20", "69"], a:0, e:"HTTPS uses SSL/TLS encryption on port 443."},
+    {q:"Which port is used by SSH?", o:["22", "25", "3389", "110"], a:0, e:"SSH provides secure remote administration via port 22."},
+    {q:"What is the default port number for DNS?", o:["53", "67", "389", "443"], a:0, e:"DNS uses port 53 for resolving names to IP addresses."},
+    {q:"Which port is used by DHCP clients to receive IP configuration?", o:["68", "67", "53", "80"], a:0, e:"Clients use UDP port 68, servers use port 67."},
+    {q:"Which port does RDP use by default?", o:["21", "3389", "8080", "25"], a:1, e:"Remote Desktop Protocol operates on TCP port 3389."},
+    {q:"Which IPv6 address type is equivalent to IPv4 broadcast?", o:["Anycast", "Multicast", "Unicast", "Loopback"], a:1, e:"IPv6 does not use broadcast; it uses Multicast for multiple destinations."},
+    {q:"What is the size of an IPv6 address?", o:["32 bits", "64 bits", "128 bits", "256 bits"], a:2, e:"IPv6 addresses are 128 bits long (16 bytes)."},
+    {q:"Which symbol separates hexadecimal blocks in IPv6 addresses?", o:["Dot (.)", "Hyphen (-)", "Colon (:)", "Slash (/)"], a:2, e:"Hexadecimal blocks in IPv6 are separated by colons."},
+    {q:"Which IPv6 address represents localhost?", o:["127.0.0.1", "FE80::1", "::1", "FF00::1"], a:2, e:"::1 is the loopback address in IPv6."},
+    {q:"Which protocol translates domain names into IP addresses?", o:["FTP", "DNS", "SMTP", "SNMP"], a:1, e:"DNS (Domain Name System) resolves human-readable names."},
+    {q:"What is the binary equivalent of subnet mask 255.255.255.0?", o:["11111111.11111111.11111111.00000000", "11111111.00000000.00000000.00000000", "11111111.11111111.00000000.00000000", "00000000.00000000.00000000.11111111"], a:0, e:"Each 255 represents 8 bits set to 1."},
+    {q:"Which subnet mask provides 62 usable hosts?", o:["/24", "/25", "/26", "/27"], a:2, e:"/26 uses 6 host bits (2^6 = 64). 64-2=62 usable."},
+    {q:"What is the purpose of a wildcard mask?", o:["To encrypt traffic", "To identify which IP bits should be ignored", "To replace subnet masks", "To assign gateways"], a:1, e:"Wildcard masks define matching bits in ACLs/Routing."},
+    {q:"Which wildcard mask corresponds to subnet mask 255.255.255.0?", o:["0.0.0.255", "255.255.255.255", "255.0.0.0", "0.255.255.255"], a:0, e:"Wildcard masks are the bitwise inverse of subnet masks."},
+    {q:"Which protocol is connection-oriented?", o:["UDP", "IP", "TCP", "ICMP"], a:2, e:"TCP establishes a reliable session before data transfer."},
+    {q:"Which protocol is connectionless?", o:["TCP", "UDP", "FTP", "HTTPS"], a:1, e:"UDP sends data without ensuring established reception."},
+    {q:"Which layer of the OSI model is responsible for routing?", o:["Transport", "Session", "Network", "Physical"], a:2, e:"Network Layer (Layer 3) handles IP addressing and path selection."},
+    {q:"What is the default subnet mask for a Class B network?", o:["255.255.255.0", "255.255.0.0", "255.0.0.0", "255.255.255.192"], a:1, e:"Class B uses 16 bits for network, 16 for hosts."},
+    {q:"Which IPv4 class supports multicast communication?", o:["Class A", "Class B", "Class C", "Class D"], a:3, e:"Class D addresses (224-239) are reserved for multicast."},
+    {q:"Which device forwards packets between networks?", o:["Switch", "Hub", "Router", "Repeater"], a:2, e:"Routers operate at Layer 3 to move traffic between different subnets."},
+    {q:"Which address in a subnet is used to identify all hosts?", o:["Network", "Host", "Broadcast", "Gateway"], a:2, e:"Broadcast targets all devices in the local network segment."},
+    {q:"What is the network address of 192.168.1.25/24?", o:["192.168.1.0", "192.168.1.25", "192.168.0.0", "192.168.1.255"], a:0, e:"In /24, the first three octets are fixed as the network."},
+    {q:"What is the broadcast address for 192.168.1.0/24?", o:["192.168.1.1", "192.168.1.254", "192.168.1.255", "192.168.0.255"], a:2, e:"The last possible address in a range is the broadcast."},
+    {q:"Which protocol is used to automatically assign IP addresses?", o:["FTP", "DHCP", "DNS", "ARP"], a:1, e:"DHCP provides IP, mask, gateway, and DNS info dynamically."},
+    {q:"Which port number is used by SMTP?", o:["21", "53", "25", "110"], a:2, e:"Simple Mail Transfer Protocol uses TCP port 25 for sending mail."},
+    {q:"Which protocol uses port 21?", o:["FTP", "DNS", "HTTPS", "POP3"], a:0, e:"File Transfer Protocol uses 21 for control/commands."},
+    {q:"Which port is used by POP3?", o:["143", "25", "110", "53"], a:2, e:"Post Office Protocol 3 retrieves mail using port 110."},
+    {q:"Which IPv6 address type is used for one-to-one communication?", o:["Broadcast", "Multicast", "Unicast", "Anycast"], a:2, e:"Unicast targets a single specific interface."},
+    {q:"Which IPv6 prefix is used for link-local addresses?", o:["2000::/3", "FE80::/10", "FC00::/7", "FF00::/8"], a:1, e:"FE80:: addresses are for local segment communication only."},
+    {q:"Which technology allows secure site-to-site communication?", o:["VLAN", "VPN", "NAT", "ARP"], a:1, e:"VPNs create encrypted site-to-site or client-to-site tunnels."},
+    {q:"Which VPN protocol is considered highly secure?", o:["PPTP", "L2TP/IPsec", "Telnet", "TFTP"], a:1, e:"L2TP combined with IPsec provides robust encryption."},
+    {q:"What is the primary benefit of IPv6 over IPv4?", o:["Smaller addresses", "Less routing", "Vastly larger address space", "No subnetting"], a:2, e:"IPv6 uses 128-bit addresses to prevent IP exhaustion."},
+    {q:"Which address range belongs to Class C?", o:["1–126", "128–191", "192–223", "224–239"], a:2, e:"Class C starts at 192 and ends at 223."},
+    {q:"Which protocol maps IP addresses to MAC addresses?", o:["DHCP", "DNS", "ARP", "ICMP"], a:2, e:"Address Resolution Protocol (ARP) finds physical MACs for IPs."},
+    {q:"Which command is commonly used to test connectivity?", o:["mkdir", "ping", "format", "route"], a:1, e:"Ping uses ICMP echo requests to check host availability."},
+    {q:"Which port is used for Telnet?", o:["22", "23", "3389", "53"], a:1, e:"Telnet uses port 23 but sends data in plaintext (insecure)."},
+    {q:"What is the purpose of NLB in Windows networking?", o:["Encrypt traffic", "Provide fault tolerance and load balancing", "Replace DNS", "Assign IPs"], a:1, e:"Network Load Balancing shares traffic across server pools."},
+    {q:"Which technology allows remote users to connect automatically without manual VPN start?", o:["NAT", "DirectAccess", "FTP", "VLAN"], a:1, e:"DirectAccess provides seamless, always-on corporate access."},
+    {q:"Which subnet mask corresponds to CIDR /27?", o:["255.255.255.224", "255.255.255.192", "255.255.255.240", "255.255.255.248"], a:0, e:"/27 uses 3 bits from the last octet (128+64+32=224)."},
+    {q:"How many usable host addresses are available in a /27 subnet?", o:["32", "30", "62", "14"], a:1, e:"2^5 = 32. Minus network and broadcast = 30 usable."},
+    {q:"Which subnet mask corresponds to CIDR notation /30?", o:["255.255.255.240", "255.255.255.224", "255.255.255.252", "255.255.255.248"], a:2, e:"/30 provides only 2 usable IPs, used for point-to-point links."},
+    {q:"What is the primary purpose of NAT?", o:["Encrypt traffic", "Convert names to IP", "Translate private IPs to public IPs", "Assign MACs"], a:2, e:"NAT allows internal private IPs to reach the public internet."},
+    {q:"Which command displays the IP configuration in Windows?", o:["ping", "tracert", "ipconfig", "nslookup"], a:2, e:"ipconfig shows current adapter IP info in Windows CMD."},
+    {q:"Which Linux command displays IP configuration?", o:["ip addr", "route print", "dir", "format"], a:0, e:"'ip addr' or 'ifconfig' are used in Linux distributions."},
+    {q:"Which protocol is used to send email messages?", o:["POP3", "SMTP", "IMAP", "SNMP"], a:1, e:"Simple Mail Transfer Protocol is for mail delivery/sending."},
+    {q:"Which protocol is used to receive emails while keeping them on the server?", o:["POP3", "SMTP", "IMAP", "DHCP"], a:2, e:"IMAP synchronizes mail, whereas POP3 typically downloads and deletes."},
+    {q:"Which port number is used by IMAP?", o:["110", "25", "143", "53"], a:2, e:"IMAP uses TCP port 143."},
+    {q:"Which IPv4 address range is reserved for APIPA?", o:["10.0.0.0/8", "192.168.0.0/16", "169.254.0.0/16", "172.16.0.0/12"], a:2, e:"APIPA (169.254.x.x) is used if DHCP is unreachable."},
+    {q:"What is the maximum value possible in one IPv4 octet?", o:["128", "255", "512", "1024"], a:1, e:"Each octet is 8 bits. Max value 11111111 = 255."},
+    {q:"Which IPv6 address type identifies the 'nearest' interface among many?", o:["Multicast", "Broadcast", "Anycast", "Unicast"], a:2, e:"Anycast routes to the closest physical destination."},
+    {q:"Which protocol does ping use?", o:["TCP", "UDP", "ICMP", "ARP"], a:2, e:"Ping relies on Internet Control Message Protocol."},
+    {q:"What is the full form of NLB?", o:["Network Load Balancing", "Node Link Bridge", "Network Logical Binding", "Network Layer Backup"], a:0, e:"NLB is a Microsoft clustering technology for traffic distribution."},
+    {q:"Which OSI layer is responsible for encryption and compression?", o:["Network", "Transport", "Presentation", "Session"], a:2, e:"Presentation (Layer 6) formats and encrypts data for application use."},
+    {q:"Which OSI layer is responsible for end-to-end communication?", o:["Physical", "Transport", "Data Link", "Session"], a:1, e:"Transport (Layer 4) handles flow control and reliability."},
+    {q:"Which port is used by SNMP?", o:["161", "80", "53", "22"], a:0, e:"SNMP (Simple Network Management Protocol) uses UDP 161."},
+    {q:"Which subnet mask provides 14 usable hosts?", o:["/28", "/27", "/26", "/25"], a:0, e:"/28 = 2^4 = 16. 16-2 = 14 usable hosts."},
+    {q:"What is the broadcast address of 192.168.10.0/28?", o:["192.168.10.15", "192.168.10.14", "192.168.10.16", "192.168.10.255"], a:0, e:"A /28 has 16 IPs (0-15). 15 is the last (broadcast) address."},
+    {q:"Which of the following is a valid IPv6 address?", o:["192.168.1.1", "FE80::1", "256.256.256.256", "1234.5678.9ABC.DEF0"], a:1, e:"FE80::1 is a link-local IPv6 address."},
+    {q:"Which technology is primarily used for encrypted remote access?", o:["VPN", "VLAN", "ARP", "DNS"], a:0, e:"VPN provides secure remote tunnels."},
+    {q:"Which VPN protocol is considered outdated and insecure?", o:["PPTP", "IPsec", "L2TP/IPsec", "OpenVPN"], a:0, e:"PPTP has severe cryptographic weaknesses."},
+    {q:"What is the purpose of a default gateway?", o:["Resolve names", "Assign MACs", "Forward traffic to other networks", "Encrypt packets"], a:2, e:"The gateway is the exit point from a local subnet to the world."},
+    {q:"Which protocol resolves MAC addresses from IP addresses?", o:["DHCP", "DNS", "ARP", "ICMP"], a:2, e:"ARP finds the hardware address needed to deliver locally."},
+    {q:"Which address is reserved as the network identifier in a subnet?", o:["First address", "Last address", "Middle address", "Gateway address"], a:0, e:"The binary all-zeros host address identifies the network."},
+    {q:"Which subnet mask corresponds to /29?", o:["255.255.255.248", "255.255.255.240", "255.255.255.224", "255.255.255.192"], a:0, e:"/29 = 248 (256-8 IPs)."},
+    {q:"Which protocol provides secure file transfer over SSH?", o:["FTP", "TFTP", "SFTP", "SNMP"], a:2, e:"SFTP (Secure FTP) runs inside an SSH tunnel."},
+    {q:"What is the default port number for LDAP?", o:["80", "389", "636", "443"], a:1, e:"Lightweight Directory Access Protocol uses 389."},
+    {q:"Which protocol uses port 69?", o:["FTP", "TFTP", "DNS", "Telnet"], a:1, e:"Trivial FTP uses UDP 69 and has no security."},
+    {q:"Which protocol is commonly used by DirectAccess?", o:["IPv6", "IPv4 only", "AppleTalk", "NetBEUI"], a:0, e:"DirectAccess requires IPv6 (often via transition tunnels)."},
+    {q:"Which of the following is NOT a private IP range?", o:["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "11.0.0.0/8"], a:3, e:"11.0.0.0 is a public range owned by the DoD."},
+    {q:"Which command traces the route packets take in Windows?", o:["ping", "nslookup", "tracert", "route"], a:2, e:"tracert shows every router hop along the path."},
+    {q:"Which command is used to test DNS resolution?", o:["ipconfig", "nslookup", "netstat", "arp"], a:1, e:"nslookup lets you query DNS records manually."},
+    {q:"What is the main advantage of subnetting?", o:["Reduces broadcast traffic", "Eliminate routers", "Removes IP addressing", "Increases cable length"], a:0, e:"Splitting networks limits broadcast storms to smaller areas."},
+    {q:"Which OSI layer handles MAC addressing?", o:["Network", "Data Link", "Session", "Physical"], a:1, e:"Data Link (Layer 2) deals with hardware NIC addresses."},
+    {q:"Which protocol is used for automatic time synchronization?", o:["SMTP", "SNMP", "NTP", "IMAP"], a:2, e:"NTP (Network Time Protocol) keeps system clocks in sync."},
+    {q:"Which port is used by NTP?", o:["123", "161", "53", "67"], a:0, e:"NTP uses UDP port 123."},
+    {q:"Which subnet mask corresponds to /23?", o:["255.255.254.0", "255.255.255.0", "255.255.252.0", "255.255.255.128"], a:0, e:"/23 combines two /24 blocks (512 addresses)."},
+    {q:"How many total addresses are available in a /30 subnet?", o:["2", "4", "8", "16"], a:1, e:"/30 has 4 IPs: Network, 2 Hosts, and Broadcast."},
+    {q:"Which IPv6 address range is reserved for multicast?", o:["FE80::/10", "FC00::/7", "FF00::/8", "2000::/3"], a:2, e:"Multicast IPv6 addresses always start with FF."},
+    {q:"Which protocol provides encrypted web communication?", o:["HTTP", "HTTPS", "FTP", "Telnet"], a:1, e:"HTTPS uses SSL/TLS for encryption."},
+    {q:"What is the default port number for HTTPS?", o:["80", "22", "443", "110"], a:2, e:"HTTPS uses port 443."},
+    {q:"Which protocol dynamically maps IP addresses to hostnames?", o:["DHCP", "DNS", "ARP", "ICMP"], a:1, e:"DNS maps names to IPs (and vice versa)."},
+    {q:"Which device operates primarily at Layer 2?", o:["Router", "Switch", "Gateway", "Firewall"], a:1, e:"Switches forward based on MAC addresses (Layer 2)."},
+    {q:"Which IPv4 address is used as a limited broadcast address?", o:["0.0.0.0", "255.255.255.255", "127.0.0.1", "224.0.0.1"], a:1, e:"255.255.255.255 targets all devices on the local segment."},
+    {q:"Which subnet mask allows 126 usable hosts?", o:["/24", "/25", "/26", "/27"], a:1, e:"/25 = 128 IPs. 128 - 2 = 126 usable."},
+    {q:"Which technology distributes traffic among multiple servers?", o:["VPN", "VLAN", "NLB", "NAT"], a:2, e:"NLB (Network Load Balancing) improves availability."},
+    {q:"Which VPN type connects two entire networks securely?", o:["Remote Access VPN", "Site-to-Site VPN", "PPTP only", "SSL only"], a:1, e:"Site-to-site connects office routers to each other."},
+    {q:"Which IPv6 feature automatically configures addresses without DHCP?", o:["SLAAC", "NAT", "PAT", "ARP"], a:0, e:"Stateless Address Autoconfiguration uses Router Advertisements."},
+    {q:"Which protocol secures IP communications using authentication/encryption?", o:["IPsec", "FTP", "SNMP", "POP3"], a:0, e:"IPsec is used widely for VPN tunnels."},
+    {q:"Which subnet mask corresponds to CIDR /22?", o:["255.255.255.0", "255.255.252.0", "255.255.254.0", "255.255.240.0"], a:1, e:"/22 = 252.0 (1024 addresses)."},
+    {q:"How many usable host addresses are available in a /29 subnet?", o:["2", "4", "6", "8"], a:2, e:"8 total - 2 = 6 usable host addresses."},
+    {q:"Which IPv4 address is known as the unspecified address?", o:["255.255.255.255", "127.0.0.1", "0.0.0.0", "169.254.1.1"], a:2, e:"0.0.0.0 is used to listen on all interfaces or represent 'any' IP."},
+    {q:"Which port is commonly used by Secure LDAP (LDAPS)?", o:["443", "389", "636", "161"], a:2, e:"LDAP over SSL uses port 636."},
+    {q:"Which command displays active network connections?", o:["netstat", "ping", "route", "nslookup"], a:0, e:"netstat shows which ports are open and connected."},
+    {q:"Which protocol is used to securely browse websites?", o:["HTTP", "HTTPS", "FTP", "Telnet"], a:1, e:"HTTPS is the standard for secure web traffic."},
+    {q:"Which protocol uses port 443?", o:["FTP", "DNS", "HTTPS", "POP3"], a:2, e:"HTTPS operates on 443."},
+    {q:"Which IPv6 address prefix identifies unique local addresses?", o:["FF00::/8", "FC00::/7", "FE80::/10", "2000::/3"], a:1, e:"FC00::/7 is equivalent to private IPv4 space."},
+    {q:"Which network device filters traffic based on security rules?", o:["Switch", "Hub", "Firewall", "Repeater"], a:2, e:"Firewalls block/allow traffic based on rulesets."},
+    {q:"What is the main purpose of DirectAccess?", o:["Web hosting", "Automatic secure remote connectivity", "DNS resolution", "Email transmission"], a:1, e:"DirectAccess connects clients automatically when they have internet."},
+    {q:"Which IPv4 class provides the fewest hosts per network?", o:["Class A", "Class B", "Class C", "Class D"], a:2, e:"Class C has only 8 host bits (254 usable IPs)."},
+    {q:"Which protocol uses port 20 for data transfer?", o:["FTP", "DNS", "SMTP", "Telnet"], a:0, e:"FTP active mode uses port 20 for data."},
+    {q:"Which subnet mask corresponds to /21?", o:["255.255.248.0", "255.255.252.0", "255.255.240.0", "255.255.255.0"], a:0, e:"/21 = 248.0 (2048 addresses)."},
+    {q:"Which IPv6 notation shortens consecutive zeros?", o:["::", "##", "--", "//"], a:0, e:"Double colons compress one string of zero blocks."},
+    {q:"Which protocol is responsible for error reporting?", o:["ICMP", "DHCP", "SMTP", "FTP"], a:0, e:"ICMP handles 'destination unreachable' and other error messages."},
+    {q:"Which command checks the path packets take in Linux?", o:["traceroute", "ping", "route", "arp"], a:0, e:"Windows uses 'tracert', Linux uses 'traceroute'."},
+    {q:"Which subnet mask allows 510 usable hosts?", o:["/23", "/24", "/25", "/26"], a:0, e:"/23 = 512 IPs. 512 - 2 = 510 usable."},
+    {q:"Which protocol translates private IPs to public IPs?", o:["NAT", "DNS", "DHCP", "ICMP"], a:0, e:"Network Address Translation (NAT) saves public IPs."},
+    {q:"Which IPv6 address type communicates with all nodes in a group?", o:["Anycast", "Broadcast", "Multicast", "Unicast"], a:2, e:"Multicast sends to a specific group of recipients."},
+    {q:"Which port number is used by DHCP servers?", o:["67", "68", "53", "161"], a:0, e:"Servers listen on 67, Clients on 68."},
+    {q:"Which protocol is considered unreliable but faster?", o:["TCP", "UDP", "HTTPS", "FTP"], a:1, e:"UDP has low overhead because it doesn't track delivery."},
+    {q:"Which protocol is used for video streaming/gaming?", o:["TCP", "UDP", "SMTP", "IMAP"], a:1, e:"UDP is preferred where speed is more vital than 100% accuracy."},
+    {q:"Which IPv6 feature removes the need for NAT?", o:["Smaller addresses", "Larger address space", "MAC filtering", "VLAN support"], a:1, e:"IPv6's massive range allows global IPs for every device."},
+    {q:"Which TCP/IP layer corresponds to OSI Transport?", o:["Internet", "Network Access", "Transport", "Application"], a:2, e:"Both models have a dedicated Transport layer."},
+    {q:"Which port is used by Syslog?", o:["514", "443", "389", "53"], a:0, e:"Syslog typically uses UDP port 514."},
+    {q:"Which subnet mask corresponds to /20?", o:["255.255.240.0", "255.255.248.0", "255.255.252.0", "255.255.255.0"], a:0, e:"/20 = 240.0 (4096 addresses)."},
+    {q:"Which protocol resolves IPv6 addresses to MAC addresses?", o:["ARP", "NDP", "DHCP", "ICMPv4"], a:1, e:"Neighbor Discovery Protocol (NDP) replaces ARP in IPv6."},
+    {q:"Which address type sends to every device on an IPv4 subnet?", o:["Broadcast", "Multicast", "Unicast", "Anycast"], a:0, e:"Broadcast targets every node on the segment."},
+    {q:"Which protocol uses port 3389?", o:["SSH", "Telnet", "RDP", "SMTP"], a:2, e:"Remote Desktop Protocol uses 3389."},
+    {q:"Which network topology uses a central switch?", o:["Bus", "Ring", "Star", "Mesh"], a:2, e:"Star topology connects everything to a central node."},
+    {q:"Which IPv6 address is the loopback?", o:["FE80::1", "FF00::1", "::1", "2001::1"], a:2, e:"::1 is the IPv6 localhost."},
+    {q:"Which protocol lets devices auto-obtain IPs?", o:["ARP", "DHCP", "DNS", "SNMP"], a:1, e:"DHCP (Dynamic Host Configuration Protocol)."},
+    {q:"Which wildcard mask matches mask 255.255.255.240?", o:["0.0.0.15", "0.0.0.31", "0.0.0.63", "0.0.0.255"], a:0, e:"255-240 = 15. Mask is 0.0.0.15."},
+    {q:"Which protocol secures VPN communication at the IP layer?", o:["FTP", "SMTP", "IPsec", "IMAP"], a:2, e:"IPsec provides the encryption for most VPNs."},
+    {q:"Which subnet provides exactly 2 usable hosts?", o:["/29", "/30", "/28", "/27"], a:1, e:"/30 has 4 IPs - 2 (Net/BC) = 2 usable."},
+    {q:"Which IPv4 address range is reserved for multicast?", o:["10.x", "172.x", "224.0.0.0 – 239.255.255.255", "240.x"], a:2, e:"Class D is for multicast."},
+    {q:"Which command clears DNS cache in Windows?", o:["/release", "/renew", "/flushdns", "nslookup"], a:2, e:"'ipconfig /flushdns' wipes the local name cache."},
+    {q:"Which protocol uses port 53?", o:["DHCP", "DNS", "HTTP", "SNMP"], a:1, e:"Domain Name System uses port 53."},
+    {q:"Which technology helps provide high availability?", o:["NLB", "NAT", "ARP", "DNS"], a:0, e:"NLB balances loads across healthy servers."},
+    {q:"Which IPv6 prefix represents global unicast?", o:["FE80::/10", "FF00::/8", "2000::/3", "FC00::/7"], a:2, e:"Public IPv6 starts with 2 or 3 (2000::/3)."},
+    {q:"Which protocol manages network devices securely?", o:["Telnet", "SSH", "FTP", "HTTP"], a:1, e:"SSH (Secure Shell) is the standard for remote management."},
+    {q:"Which command displays ARP cache?", o:["arp -a", "netstat", "route print", "ipconfig"], a:0, e:"'arp -a' shows the learned MAC-IP table."},
+    {q:"Which subnet mask corresponds to /19?", o:["255.255.224.0", "255.255.240.0", "255.255.248.0", "255.255.252.0"], a:0, e:"/19 = 224.0 (8192 addresses)."},
+    {q:"Which port is used by POP3 Secure (POP3S)?", o:["110", "143", "995", "993"], a:2, e:"POP3S uses port 995."},
+    {q:"Which secure version of IMAP uses SSL/TLS?", o:["IMAPS", "SMTPS", "FTPS", "HTTPS"], a:0, e:"IMAPS provides encrypted mail access."},
+    {q:"Which port is used by IMAPS?", o:["993", "995", "143", "25"], a:0, e:"IMAPS uses port 993."},
+    {q:"Which protocol assigns MAC addresses to switch ports?", o:["ARP", "CAM table learning", "DHCP", "DNS"], a:1, e:"Switches populate their CAM tables by reading source MACs."},
+    {q:"Which IPv6 address category is routable on the internet?", o:["Link-local", "Unique local", "Global unicast", "Loopback"], a:2, e:"Global unicast is the public IPv6 address type."},
+    {q:"Which protocol can operate in both TCP/UDP on port 53?", o:["DHCP", "DNS", "HTTP", "SNMP"], a:1, e:"DNS uses UDP for queries and TCP for zone transfers."},
+    {q:"Which Windows technology allows auto secure remote connectivity?", o:["IPsec", "DirectAccess", "RDP", "SMTP"], a:1, e:"DirectAccess is a Microsoft specific seamless VPN."},
+    {q:"What is the primary advantage of CIDR?", o:["Less encryption", "No routers", "Flexible allocation", "No masks"], a:2, e:"CIDR allows efficient subnets of any size."}
+];
+
+let currentIdx = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQuestion() {
+    const data = quizData[currentIdx];
+    document.getElementById('q-idx').innerText = `Question ${currentIdx + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((currentIdx + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-container');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[currentIdx] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[currentIdx] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[currentIdx] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = currentIdx === 0;
+    document.getElementById('btn-next').innerText = currentIdx === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[currentIdx] !== null) return;
+    userAnswers[currentIdx] = idx;
+    if (idx === quizData[currentIdx].a) {
+        score++;
+        document.getElementById('live-score').innerText = `Score: ${score}`;
+    }
+    loadQuestion();
+}
+
+function move(step) {
+    currentIdx += step;
+    if (currentIdx >= quizData.length) {
+        showSummary();
+    } else {
+        loadQuestion();
+    }
+}
+
+function showSummary() {
+    document.getElementById('quiz-container').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('final-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Expert Level! You're ready for the CCNA/Network+ exams.";
+    else if(pct >= 70) msg = "Great job! You have a solid grasp of networking.";
+    else msg = "Good start. Review the explanations to strengthen your knowledge.";
+    document.getElementById('msg').innerText = msg;
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

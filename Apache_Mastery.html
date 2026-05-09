@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apache Web Server - 80 MCQ Interactive Trainer</title>
+<style>
+    :root {
+        --apache-red: #D22128;
+        --apache-dark: #2c3e50;
+        --success: #27ae60;
+        --danger: #e74c3c;
+        --bg: #000037;
+    }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 850px; width: 100%; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 6px solid var(--apache-red); }
+    
+    .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #555; }
+    .progress-outer { background: #dfe6e9; height: 10px; border-radius: 5px; margin-bottom: 25px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--apache-red); width: 0%; transition: 0.4s ease-in-out; }
+
+    .q-box h2 { font-size: 1.25rem; color: #2d3436; line-height: 1.5; margin-bottom: 25px; }
+    
+    .opt { 
+        display: block; padding: 15px; margin-bottom: 12px; border: 2px solid #dfe6e9; 
+        border-radius: 8px; cursor: pointer; transition: 0.2s; background: #fff; font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { border-color: var(--apache-red); background: #fff5f5; }
+    
+    .opt.correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: 600; }
+    .opt.wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; padding: 20px; border-radius: 8px; background: #fff4e5; 
+        border-left: 5px solid #ffa502; display: none; animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #dfe6e9; }
+    button { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s; }
+    .btn-next { background: var(--apache-dark); color: white; }
+    .btn-next:hover { background: #1a252f; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: var(--apache-red); margin: 15px 0; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="stats">
+            <span id="q-label">Question 1/80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Starting Apache HTTP Server...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Server Deployment Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Restart Trainer</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What is the primary purpose of the Apache HTTP Server?", o:["Managing databases", "Hosting and serving web pages", "Compiling source code", "Managing virtual machines"], a:1, e:"Apache is a web server that receives HTTP/S requests from browsers and serves content like HTML, CSS, and JS."},
+    {q:"Which protocol is mainly used by Apache Web Server?", o:["FTP", "SMTP", "HTTP", "SSH"], a:2, e:"Apache primarily operates using the Hypertext Transfer Protocol (HTTP)."},
+    {q:"Which command starts Apache on a systemd-based Linux (Red Hat)?", o:["systemctl start apache", "service apached run", "systemctl start httpd", "apached begin"], a:2, e:"In RHEL/CentOS, the Apache service name is 'httpd'."},
+    {q:"What is the default Apache configuration file in Debian/Ubuntu?", o:["httpd.conf", "apache2.conf", "apache.conf", "apached.conf"], a:1, e:"Ubuntu/Debian systems use /etc/apache2/apache2.conf as the primary configuration file."},
+    {q:"Which directory commonly stores Apache config files in RHEL/CentOS?", o:["/var/www/html", "/etc/httpd/", "/usr/apache/", "/opt/httpd/"], a:1, e:"Red Hat-based systems keep configurations under /etc/httpd/."},
+    {q:"What is the default web root directory in many Linux distributions?", o:["/root/www", "/usr/share/html", "/var/www/html", "/etc/httpd/html"], a:2, e:"The standard location for website files is /var/www/html."},
+    {q:"Which Apache module is commonly used to enable HTTPS?", o:["mod_php", "mod_ssl", "mod_python", "mod_cache"], a:1, e:"mod_ssl implements the SSL and TLS protocols for secure communication."},
+    {q:"Which port does Apache use by default for HTTP?", o:["21", "22", "80", "443"], a:2, e:"Standard unencrypted web traffic is on Port 80."},
+    {q:"Which port is used by default for HTTPS?", o:["110", "25", "443", "8080"], a:2, e:"Standard encrypted web traffic is on Port 443."},
+    {q:"Which file contains the main Apache configuration in RHEL systems?", o:["apache2.conf", "httpd.conf", "web.conf", "host.conf"], a:1, e:"The main file is /etc/httpd/conf/httpd.conf."},
+    {q:"What is Virtual Hosting in Apache?", o:["Running Apache in a VM", "Hosting multiple websites on one server", "Hosting databases", "Encrypting websites"], a:1, e:"Virtual Hosting allows a single Apache instance to serve different content for different domain names."},
+    {q:"Which directive is used to define a virtual host?", o:["<VHost>", "<VirtualHost>", "<Website>", "<Server>"], a:1, e:"The <VirtualHost> block encapsulates settings for a specific site."},
+    {q:"Which directive specifies the website domain name in Apache?", o:["ServerRoot", "ServerAdmin", "ServerName", "DocumentRoot"], a:2, e:"ServerName tells Apache which domain this virtual host should respond to."},
+    {q:"Which directive specifies the web content location?", o:["DocRoot", "RootDir", "DocumentRoot", "WebRoot"], a:2, e:"DocumentRoot defines the local filesystem path where site files are stored."},
+    {q:"Which type of virtual hosting uses domain names?", o:["IP-based hosting", "Name-based hosting", "Port-based hosting", "SSL-based hosting"], a:1, e:"Name-based hosting uses the HTTP 'Host' header to distinguish sites on a single IP."},
+    {q:"Which directive defines the administrator email address?", o:["AdminMail", "ServerContact", "ServerAdmin", "MailAdmin"], a:2, e:"ServerAdmin is used to display contact info on error pages."},
+    {q:"What happens if two virtual hosts have the same ServerName?", o:["Apache crashes", "First matching host is used", "Both work simultaneously", "SSL fails only"], a:1, e:"Apache parses files top-to-bottom and uses the first match it encounters."},
+    {q:"Which command checks Apache configuration syntax?", o:["apachectl test", "httpd -k check", "apachectl configtest", "apache verify"], a:2, e:"configtest (or httpd -t) verifies syntax without restarting the service."},
+    {q:"Which directive allows additional domain aliases?", o:["AliasName", "ServerAlias", "DomainAlias", "HostAlias"], a:1, e:"ServerAlias allows one virtual host to respond to multiple names (e.g. example.com and www.example.com)."},
+    {q:"Which log file stores website access information?", o:["error_log", "secure_log", "access_log", "auth_log"], a:2, e:"access_log records every request made to the server."},
+    {q:"What is directory listing in Apache?", o:["Displaying server processes", "Showing files inside a directory", "Listing Apache modules", "Listing users"], a:1, e:"It generates an automated index of files when no index.html is present."},
+    {q:"Which directive enables directory listing?", o:["Options +Indexes", "AllowListing On", "EnableIndexes", "DirectoryList On"], a:0, e:"'+Indexes' tells Apache to generate a file list for the browser."},
+    {q:"Which directive disables directory listing?", o:["Options -Indexes", "DisableIndexes", "NoListing", "Directory Off"], a:0, e:"'-Indexes' is a security best practice to hide the file structure."},
+    {q:"Why is directory listing considered a security risk?", o:["It slows Apache", "It reveals sensitive files", "It disables SSL", "It corrupts logs"], a:1, e:"It can expose backup files, configuration snippets, or source code to attackers."},
+    {q:"Which file is usually searched first when opening a directory?", o:["main.html", "home.html", "index.html", "apache.html"], a:2, e:"index.html is the standard default landing page."},
+    {q:"Which directive specifies default index files?", o:["DefaultPage", "DirectoryIndex", "MainIndex", "StartPage"], a:1, e:"DirectoryIndex allows you to set a custom order (e.g., index.php index.html)."},
+    {q:"What happens if no index file exists and Indexes are disabled?", o:["Apache crashes", "Blank page appears", "403 Forbidden error appears", "404 error appears"], a:2, e:"If browsing is off and no default file is found, access is denied (403)."},
+    {q:"Which tag configures directory-specific settings?", o:["<Folder>", "<Directory>", "<Path>", "<Location>"], a:1, e:"The <Directory> block applies directives to a specific path on the disk."},
+    {q:"Which option allows symbolic links in Apache?", o:["FollowLinks", "SymLinks", "FollowSymLinks", "EnableLinks"], a:2, e:"FollowSymLinks permits Apache to serve files pointed to by a link."},
+    {q:"Which file permission issue can prevent Apache access?", o:["Missing execute permission on directories", "Too many users", "High CPU usage", "Disabled firewall"], a:0, e:"Apache needs 'x' (execute) on a directory to enter it and 'r' (read) to see the files."},
+    {q:"Why should directory listing usually be disabled?", o:["To increase RAM", "To improve GUI", "To prevent information disclosure", "To disable HTTPS"], a:2, e:"Hiding file lists prevents 'reconnaissance' by malicious actors."},
+    {q:"Which Apache module helps provide SSL encryption?", o:["mod_rewrite", "mod_ssl", "mod_status", "mod_alias"], a:1, e:"mod_ssl is the mandatory module for HTTPS."},
+    {q:"Which command restarts Apache service in RHEL systems?", o:["service apache restart", "systemctl restart httpd", "apachectl reload", "httpd restart now"], a:1, e:"'systemctl restart httpd' is the standard systemd command."},
+    {q:"What is the purpose of firewall rules with Apache?", o:["Improve graphics", "Block unauthorized network access", "Create users", "Compress logs"], a:1, e:"Firewalls ensure only ports 80 and 443 are open to the world."},
+    {q:"Which file stores Apache error messages?", o:["access_log", "secure_log", "error_log", "event_log"], a:2, e:"error_log contains all diagnostic info and server crashes."},
+    {q:"Which directive hides Apache version information?", o:["ServerTokens Prod", "HideVersion On", "ApacheSecure On", "VersionHide Enable"], a:0, e:"'ServerTokens Prod' tells Apache to only send 'Apache' in the header, not the version number."},
+    {q:"Which directive disables Apache signature in error pages?", o:["Signature Off", "ServerSignature Off", "ApacheSignature Disable", "ErrorSignature Off"], a:1, e:"'ServerSignature Off' removes the version/server info footer from error pages."},
+    {q:"Which attack floods a web server with massive requests?", o:["SQL Injection", "Brute Force", "DoS Attack", "Spoofing"], a:2, e:"Denial of Service (DoS) aims to make the server unavailable by exhaustion."},
+    {q:"Why should Apache run as a non-root user after startup?", o:["Faster execution", "Better GUI", "Reduced security risk", "Reduced RAM usage"], a:2, e:"If the process is hacked, the attacker only has the permissions of the 'apache' user, not the system owner."},
+    {q:"Which configuration helps prevent clickjacking attacks?", o:["X-Frame-Options", "SSLProtocol", "KeepAlive", "Timeout"], a:0, e:"X-Frame-Options controls whether a browser can render a page in a <frame> or <iframe>."},
+    {q:"Which directive changes Apache listening port?", o:["Listen", "Port", "BindPort", "ApachePort"], a:0, e:"'Listen 8080' would change the port from default 80 to 8080."},
+    {q:"What does the KeepAlive directive do?", o:["Keeps logs active", "Maintains persistent client connections", "Restarts Apache automatically", "Enables SSL"], a:1, e:"KeepAlive allows multiple requests to be sent over the same connection, improving speed."},
+    {q:"Which command shows whether Apache is running?", o:["ps aux | grep httpd", "apache --show", "httpd list", "netstat apache"], a:0, e:"Checking the process list is a definitive way to see if 'httpd' is active."},
+    {q:"Which Apache module enables URL rewriting?", o:["mod_ssl", "mod_rewrite", "mod_php", "mod_proxy"], a:1, e:"mod_rewrite is used for 'pretty URLs' and permanent redirects."},
+    {q:"What is the purpose of .htaccess files?", o:["Kernel management", "Per-directory Apache configuration", "User account management", "RAID configuration"], a:1, e:".htaccess allows users to change settings for a specific folder without editing the main config file."},
+    {q:"Which directive controls access permissions in Apache 2.4?", o:["Allow from all", "Require all granted", "Permit all", "Access allow"], a:1, e:"Apache 2.4 replaced 'Allow/Deny' with the 'Require' syntax."},
+    {q:"Which directive denies all access?", o:["Require denied", "Deny all", "Require all denied", "Block all"], a:2, e:"'Require all denied' effectively shuts off access to a resource."},
+    {q:"Which module allows Apache to work as a reverse proxy?", o:["mod_proxy", "mod_cache", "mod_dir", "mod_autoindex"], a:0, e:"mod_proxy allows Apache to fetch content from other servers and present it to the client."},
+    {q:"Which command reloads Apache without disconnecting clients?", o:["systemctl reload httpd", "restart apache", "apachectl stop", "service httpd halt"], a:0, e:"'reload' tells the main process to read config changes and spin up new child processes without stopping."},
+    {q:"What is the purpose of Apache logs?", o:["Increase CPU speed", "Monitor and troubleshoot server activity", "Compile programs", "Create backups automatically"], a:1, e:"Logs provide the evidence needed to fix errors and track traffic patterns."},
+    {q:"A website shows '403 Forbidden.' What is a likely cause?", o:["Apache not installed", "Permission problem or disabled index", "Low RAM", "Wrong DNS server"], a:1, e:"403 means Apache found the folder but doesn't have the right to show you what's inside."},
+    {q:"Which command installs Apache on Ubuntu?", o:["yum install httpd", "apt install apache2", "dnf install apache", "rpm -i apache"], a:1, e:"Ubuntu uses 'apt' and the package is named 'apache2'."},
+    {q:"Which package name is used for Apache in RHEL?", o:["apache2", "webserver", "httpd", "apache-http"], a:2, e:"Red Hat Enterprise Linux uses the 'httpd' package name."},
+    {q:"Which directive sets the server administrator email?", o:["ServerAdmin", "AdminEmail", "MailAdmin", "ContactAdmin"], a:0, e:"ServerAdmin identifies the person to contact for server errors."},
+    {q:"Which module generates automatic directory indexes?", o:["mod_index", "mod_autoindex", "mod_dirlist", "mod_ls"], a:1, e:"mod_autoindex is the specific module that renders the file list icons/text."},
+    {q:"Which Apache feature improves performance by caching content?", o:["mod_cache", "mod_ssl", "mod_status", "mod_proxy"], a:0, e:"mod_cache stores local copies of files to serve them faster to the next user."},
+    {q:"Which directive changes Apache’s root configuration directory?", o:["ServerRoot", "ConfigRoot", "ApacheRoot", "RootConfig"], a:0, e:"ServerRoot defines where the server's own config and error files live."},
+    {q:"Which symbol starts a comment in Apache config files?", o:["//", ";", "#", "--"], a:2, e:"Standard Unix-style comments start with a pound (#) sign."},
+    {q:"Which Apache process handles incoming requests?", o:["Child process", "Kernel daemon", "RAID controller", "BIOS thread"], a:0, e:"The main process spawns 'child' or 'worker' processes to actually handle the HTTP traffic."},
+    {q:"Which Multi-Processing Module is event-driven?", o:["prefork", "worker", "event", "process"], a:2, e:"The 'event' MPM is the modern standard for handling high concurrency."},
+    {q:"Which MPM uses one thread per request?", o:["prefork", "worker", "event", "hybrid"], a:1, e:"The 'worker' MPM uses multiple child processes, each with many threads."},
+    {q:"Which MPM is safest for non-thread-safe modules?", o:["worker", "event", "prefork", "async"], a:2, e:"'prefork' uses one process per connection, so no two threads share memory (safest but slowest)."},
+    {q:"Where are virtual host definitions often stored in Ubuntu?", o:["/etc/apache2/sites-available/", "/var/www/sites/", "/etc/httpd/vhosts/", "/apache/sites/"], a:0, e:"Ubuntu separates site configs into 'sites-available' and links them to 'sites-enabled'."},
+    {q:"Which command enables a virtual host in Ubuntu?", o:["enable-site", "a2ensite", "siteon", "apache-enable"], a:1, e:"'a2ensite' (Apache2 Enable Site) is a helper script to create the necessary symbolic links."},
+    {q:"Which command disables a virtual host in Ubuntu?", o:["a2dissite", "disable-vhost", "vhostoff", "apache-disable"], a:0, e:"'a2dissite' (Apache2 Disable Site) removes the symbolic link."},
+    {q:"Which command enables Apache modules in Ubuntu?", o:["a2enmod", "modenable", "enablemod", "apachemod on"], a:0, e:"'a2enmod' (Apache2 Enable Module) activates modules like ssl or rewrite."},
+    {q:"Which directive limits upload file size?", o:["LimitUpload", "LimitRequestBody", "UploadSize", "MaxUpload"], a:1, e:"LimitRequestBody sets the number of bytes allowed in an HTTP request body."},
+    {q:"What is the purpose of mod_security?", o:["DNS resolution", "Web Application Firewall functionality", "RAID configuration", "SSH encryption"], a:1, e:"mod_security acts as a WAF to block common web attacks like XSS or SQLi."},
+    {q:"Which attack attempts to inject malicious SQL queries?", o:["XSS", "SQL Injection", "DoS", "ARP Spoofing"], a:1, e:"SQL Injection targets the application's database by manipulating form inputs."},
+    {q:"Which HTTP status code indicates 'Not Found'?", o:["200", "301", "403", "404"], a:3, e:"404 means the URL does not map to any file on the server."},
+    {q:"Which status code means successful request?", o:["100", "200", "404", "500"], a:1, e:"200 OK is the standard success response."},
+    {q:"Which status code indicates internal server error?", o:["301", "404", "500", "302"], a:2, e:"500 means something went wrong in the server's code (like a bad script)."},
+    {q:"Which Apache directive redirects URLs permanently?", o:["Redirect 301", "RewriteURL", "MoveURL", "AliasRedirect"], a:0, e:"301 tells search engines the page has moved forever to a new address."},
+    {q:"Which file extension is commonly used for Apache log files?", o:[".cfg", ".conf", ".log", ".txt"], a:2, e:"Apache logs are standard text files ending in .log."},
+    {q:"Which directive sets timeout duration for client requests?", o:["RequestTime", "Timeout", "ClientWait", "WaitLimit"], a:1, e:"Timeout defines the amount of time Apache will wait for certain events before failing."},
+    {q:"Which Apache feature allows compression of responses?", o:["mod_zip", "mod_gzip", "mod_deflate", "mod_pack"], a:2, e:"mod_deflate shrinks data before sending it, saving bandwidth."},
+    {q:"Which command displays listening network ports?", o:["lsblk", "ss -tulnp", "mount", "fdisk -l"], a:1, e:"'ss' or 'netstat' show which applications are listening on which ports."},
+    {q:"What is the advantage of HTTPS over HTTP?", o:["Faster booting", "Encryption and security", "Less RAM usage", "Automatic backups"], a:1, e:"HTTPS ensures that the data between the client and server is encrypted and private."},
+    {q:"Which Apache feature can block access based on IP addresses?", o:["Require ip", "ServerIP", "AllowHost", "IPFilter"], a:0, e:"The 'Require ip' directive allows you to whitelist or blacklist specific visitors."},
+    {q:"Why is Apache popular in enterprise environments?", o:["It only works on Linux", "It supports modular, secure, and flexible web hosting", "It replaces databases", "It works only with static pages"], a:1, e:"Its massive module library and reliability make it the industry standard for general web hosting."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Technical Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'block';
+        document.getElementById('f-score').innerText = `${score}/${quizData.length}`;
+        const pct = (score / quizData.length) * 100;
+        document.getElementById('f-msg').innerText = pct > 75 ? "Web Administrator Certified! Excellent Apache knowledge." : "Good effort. Review virtual host directives and security modules to improve.";
+    } else {
+        loadQ();
+    }
+}
+
+loadQ();
+</script>
+</body>
+</html>

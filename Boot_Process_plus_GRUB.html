@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Boot Process & GRUB - 80 MCQ Interactive Trainer</title>
+<style>
+    :root {
+        --linux-black: #111111;
+        --bash-green: #33ff33;
+        --deep-blue: #003366;
+        --success: #28a745;
+        --danger: #dc3545;
+        --bg: #000037;
+    }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 6px solid var(--deep-blue); }
+    
+    .status-bar { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #666; }
+    .progress-outer { background: #e0e0e0; height: 10px; border-radius: 5px; margin-bottom: 25px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--deep-blue); width: 0%; transition: 0.4s ease-in-out; }
+
+    .question-box h2 { font-size: 1.3rem; margin-bottom: 25px; line-height: 1.5; color: var(--linux-black); }
+    
+    .opt { 
+        display: block; padding: 15px; margin-bottom: 12px; border: 2px solid #ddd; 
+        border-radius: 8px; cursor: pointer; transition: 0.2s; background: #fff;
+    }
+    .opt:hover:not(.locked) { border-color: var(--deep-blue); background: #f0f7ff; }
+    
+    .opt.correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+    .opt.wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+    .opt.locked { cursor: default; }
+
+    .explanation-box { 
+        margin-top: 20px; padding: 20px; border-radius: 8px; background: #fff3cd; 
+        border-left: 5px solid #ffc107; display: none; animation: fadeIn 0.4s;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; }
+    button { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+    .btn-next { background: var(--deep-blue); color: white; }
+    .btn-prev { background: #6c757d; color: white; }
+    button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    #final-results { text-align: center; display: none; }
+    .final-score { font-size: 4rem; color: var(--deep-blue); font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-app">
+        <div class="status-bar">
+            <span id="q-counter">Question 1/80</span>
+            <span id="live-score">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="question-box">
+            <h2 id="q-text">Loading boot sequence...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-container" class="explanation-box"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="prev-btn" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="next-btn" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-results">
+        <h1>Boot Sequence Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem;"></p>
+        <button class="btn-next" onclick="location.reload()">Reboot Trainer</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What is the primary role of BIOS during the Linux boot process?", o:["Load user applications directly", "Initialize hardware and start bootloader", "Start GUI environment", "Mount user home directories"], a:1, e:"BIOS performs POST, initializes RAM/CPU, and looks for the MBR to start the bootloader."},
+    {q:"Which firmware type replaces traditional BIOS in modern systems?", o:["CMOS", "GPT", "UEFI", "LILO"], a:2, e:"UEFI is the modern standard, supporting larger disks, secure boot, and faster startups."},
+    {q:"What does POST stand for in the boot process?", o:["Power Operating Startup Test", "Primary Operating System Test", "Power-On Self-Test", "Process Output System Test"], a:2, e:"POST checks hardware health (RAM, CPU, etc.) before the OS is allowed to load."},
+    {q:"Which bootloader is most commonly used in Linux systems?", o:["NTLDR", "BOOTMGR", "GRUB", "IO.SYS"], a:2, e:"GRUB is the industry standard for Linux, replacing older loaders like LILO."},
+    {q:"What is the full form of GRUB?", o:["Grand Runtime Utility Boot", "GNU Runtime Bootloader", "Grand Unified Bootloader", "GNU Unified Boot"], a:2, e:"GRUB stands for Grand Unified Bootloader."},
+    {q:"In BIOS systems, where is GRUB Stage 1 generally installed?", o:["/boot directory", "Swap partition", "Master Boot Record (MBR)", "/etc directory"], a:2, e:"Stage 1 sits in the first 512 bytes of the disk (MBR)."},
+    {q:"Which partition style is commonly associated with UEFI systems?", o:["FAT16", "MBR", "GPT", "EXT2"], a:2, e:"UEFI systems utilize GUID Partition Tables (GPT) for modern disk management."},
+    {q:"Which file system is typically used for the EFI System Partition?", o:["NTFS", "FAT32", "EXT4", "XFS"], a:1, e:"UEFI firmware natively reads FAT32, which is where EFI boot files are stored."},
+    {q:"What is the main function of the Linux kernel during boot?", o:["Create partitions", "Manage hardware and system resources", "Install software", "Configure BIOS settings"], a:1, e:"The kernel initializes drivers and manages memory/CPU communication."},
+    {q:"Which component starts immediately after the kernel is loaded?", o:["BIOS", "GRUB", "init/systemd", "Shell script"], a:2, e:"The kernel launches PID 1, which is either init or systemd."},
+    {q:"What is the process ID (PID) of systemd?", o:["0", "1", "2", "100"], a:1, e:"The first userspace process in Linux always has PID 1."},
+    {q:"Which command displays the current boot target in systemd systems?", o:["whoami", "runlevel", "systemctl get-default", "bootctl"], a:2, e:"systemctl get-default shows the target (like graphical or multi-user)."},
+    {q:"Which runlevel represents multi-user mode without GUI in traditional SysV init?", o:["Runlevel 0", "Runlevel 1", "Runlevel 3", "Runlevel 6"], a:2, e:"Runlevel 3 is standard for servers (CLI only with networking)."},
+    {q:"Which runlevel is used for system reboot?", o:["0", "1", "5", "6"], a:3, e:"Runlevel 6 triggers a restart."},
+    {q:"Which runlevel is used for system shutdown?", o:["0", "1", "3", "5"], a:0, e:"Runlevel 0 halts the system."},
+    {q:"Which target in systemd is equivalent to runlevel 3?", o:["graphical.target", "rescue.target", "multi-user.target", "reboot.target"], a:2, e:"multi-user.target is the CLI multi-user environment."},
+    {q:"Which target in systemd provides graphical login support?", o:["rescue.target", "graphical.target", "emergency.target", "basic.target"], a:1, e:"graphical.target includes GUI services (equivalent to runlevel 5)."},
+    {q:"What is initramfs primarily used for?", o:["User authentication", "Temporary root filesystem during boot", "Backup storage", "GUI initialization"], a:1, e:"It provides drivers needed to mount the real root filesystem."},
+    {q:"Which command is commonly used to regenerate GRUB configuration in Ubuntu/Debian?", o:["grub-install", "update-grub", "grub-repair", "mkboot"], a:1, e:"update-grub is a wrapper for the grub-mkconfig command."},
+    {q:"Which file stores GRUB menu configuration generated automatically?", o:["/etc/passwd", "/boot/grub/grub.cfg", "/etc/fstab", "/boot/initrd.img"], a:1, e:"/boot/grub/grub.cfg is the final binary config read by GRUB."},
+    {q:"Which command installs GRUB bootloader to a disk?", o:["update-initramfs", "grub-install", "systemctl boot", "fdisk"], a:1, e:"grub-install copies the loader files to the MBR or EFI partition."},
+    {q:"Which GRUB file is commonly edited for permanent configuration changes?", o:["/etc/default/grub", "/etc/grub.conf", "/boot/grub/menu.lst", "/etc/systemd.conf"], a:0, e:"Users edit this file, then run update-grub to apply changes."},
+    {q:"Which parameter controls GRUB menu timeout?", o:["GRUB_TIME", "BOOT_TIMEOUT", "GRUB_TIMEOUT", "TIMEOUT_SEC"], a:2, e:"GRUB_TIMEOUT sets the delay in seconds."},
+    {q:"Which key is commonly pressed to access GRUB menu during boot?", o:["F12", "Shift or Esc", "Ctrl+Alt+Del", "Tab only"], a:1, e:"Holding Shift (BIOS) or Esc (UEFI) forces the GRUB menu to appear."},
+    {q:"Which GRUB mode allows temporary editing of kernel parameters?", o:["Rescue mode", "Edit mode", "BIOS mode", "Init mode"], a:1, e:"Pressing 'e' at the menu enters edit mode for troubleshooting."},
+    {q:"Which kernel parameter is commonly added to boot into single-user mode?", o:["init=single", "single or rescue", "boot=repair", "rootfix=yes"], a:1, e:"Adding 'single' to the linux line boots into maintenance mode."},
+    {q:"What is the purpose of Secure Boot in UEFI?", o:["Faster booting", "Disk partitioning", "Prevent unauthorized bootloaders", "Enable GUI login"], a:2, e:"It ensures only digitally signed bootloaders can execute."},
+    {q:"Which process mounts the root filesystem during boot?", o:["BIOS", "initramfs scripts", "Shell", "User process"], a:1, e:"Scripts inside initramfs handle the transition to the real root."},
+    {q:"What is the primary difference between initrd and initramfs?", o:["No difference exists", "initramfs is newer and filesystem-independent", "initrd is used only in Windows", "initramfs requires BIOS only"], a:1, e:"initramfs is a compressed cpio archive loaded into the page cache."},
+    {q:"Which command shows current kernel version?", o:["kernel -v", "uname -r", "grub --version", "cat /etc/kernel"], a:1, e:"uname -r (release) shows the kernel version string."},
+    {q:"What is the purpose of the /boot partition?", o:["Store user documents", "Store swap files", "Store bootloader and kernel files", "Store logs only"], a:2, e:"It keeps the kernel and boot configuration separate from the OS."},
+    {q:"Which command rebuilds initramfs in Ubuntu/Debian?", o:["mkinitrd", "update-initramfs -u", "init-rebuild", "rebuild-kernel"], a:1, e:"update-initramfs -u (update) refreshes the image."},
+    {q:"Which command rebuilds initramfs in RHEL/CentOS?", o:["dracut", "mkboot", "initupdate", "kernel-update"], a:0, e:"dracut is the standard tool for RHEL/Fedora-based systems."},
+    {q:"Which file contains kernel boot messages?", o:["/etc/shadow", "dmesg output", "/var/passwd", "boot.ini"], a:1, e:"dmesg (display message) shows the kernel ring buffer."},
+    {q:"Which target is used for emergency shell access in systemd?", o:["graphical.target", "multi-user.target", "emergency.target", "login.target"], a:2, e:"Emergency target gives a shell even if the filesystem is read-only."},
+    {q:"Which command changes the default target permanently?", o:["set-target", "systemctl set-default", "targetctl", "bootctl default"], a:1, e:"systemctl set-default changes the symbolic link for PID 1."},
+    {q:"Which boot mode supports disks larger than 2 TB easily?", o:["BIOS with MBR", "DOS mode", "UEFI with GPT", "FAT boot"], a:2, e:"GPT supports partitions larger than 2TB, unlike legacy MBR."},
+    {q:"What happens if GRUB configuration is corrupted?", o:["System boots normally", "System may fail to boot", "GUI stops only", "Network stops only"], a:1, e:"The system will likely drop to a 'grub rescue>' prompt."},
+    {q:"Which GRUB prompt appears when GRUB files are partially missing?", o:["login:", "grub rescue>", "kernel panic", "bash#"], a:1, e:"Grub rescue means Stage 1 loaded, but couldn't find Stage 2 modules."},
+    {q:"Which command lists all systemd targets?", o:["systemctl list-units --type=target", "targets --all", "list-targets", "initctl targets"], a:0, e:"This filters systemd units to only show boot targets."},
+    {q:"Which file in Linux maps partitions to mount points during boot?", o:["/etc/passwd", "/etc/fstab", "/etc/network", "/etc/hosts"], a:1, e:"/etc/fstab (filesystem table) determines what gets mounted where."},
+    {q:"What may happen if /etc/fstab contains incorrect entries?", o:["Faster booting", "System may enter emergency mode", "Kernel upgrades automatically", "GRUB gets deleted"], a:1, e:"A failed mount of a critical drive stops the normal boot flow."},
+    {q:"Which command can view boot logs in systemd systems?", o:["journalctl -b", "bootlog", "cat /boot/log", "systemlog"], a:0, e:"-b (boot) filters the journal to show only the current session."},
+    {q:"What is the purpose of kernel modules during boot?", o:["Manage user accounts", "Extend kernel hardware support", "Create partitions", "Configure DNS"], a:1, e:"Modules (drivers) allow the kernel to talk to specific hardware."},
+    {q:"Which command shows loaded kernel modules?", o:["ps aux", "lsmod", "modprobe -r", "fdisk -l"], a:1, e:"lsmod (list modules) reads from /proc/modules."},
+    {q:"Which command loads a kernel module manually?", o:["insmod", "loadmod", "kerneladd", "modinsert"], a:0, e:"insmod (insert module) loads a specific .ko file."},
+    {q:"Which command removes a kernel module?", o:["rmmod", "delmod", "unload", "modremove"], a:0, e:"rmmod (remove module) unloads it from memory."},
+    {q:"Which command automatically handles module dependencies while loading?", o:["lsmod", "modprobe", "depmodremove", "kmodload"], a:1, e:"modprobe is the preferred high-level tool for module management."},
+    {q:"What is the purpose of vmlinuz in /boot?", o:["User login file", "Compressed Linux kernel image", "Swap configuration", "GRUB theme file"], a:1, e:"vmlinuz is the actual kernel executable loaded by GRUB."},
+    {q:"What does a kernel panic indicate?", o:["Successful boot", "Critical unrecoverable kernel error", "User password failure", "GUI configuration issue"], a:1, e:"A panic happens when the kernel can't continue safely."},
+    {q:"Which bootloader preceded GRUB in older Linux systems?", o:["NTLDR", "LILO", "BOOTX", "SYSBOOT"], a:1, e:"LILO (Linux Loader) was the predecessor to GRUB."},
+    {q:"Which GRUB command reinstalls bootloader after MBR corruption?", o:["update-initramfs", "grub-install", "fdisk repair", "kernel-repair"], a:1, e:"grub-install resets the loader in the boot sector."},
+    {q:"Which command updates GRUB configuration after editing /etc/default/grub?", o:["mkboot", "update-grub", "bootcfg", "initupdate"], a:1, e:"On Ubuntu/Debian, this script updates the grub.cfg file."},
+    {q:"Which directory stores GRUB modules?", o:["/etc/grub.d", "/boot/grub", "/usr/grub", "/grub/modules"], a:1, e:"All Stage 2 modules (.mod files) reside in /boot/grub."},
+    {q:"Which command checks current runlevel in SysV systems?", o:["runlevel", "targetctl", "who -r only", "levelshow"], a:0, e:"'runlevel' shows the previous and current state."},
+    {q:"Which runlevel is generally used for single-user maintenance mode?", o:["0", "1", "5", "6"], a:1, e:"Runlevel 1 (or 's') is the recovery mode."},
+    {q:"Which target corresponds to reboot in systemd?", o:["reboot.target", "poweroff.target", "rescue.target", "multi-user.target"], a:0, e:"Switching to reboot.target restarts the hardware."},
+    {q:"Which command immediately reboots a Linux system?", o:["shutdown -r now", "init 0", "poweroff", "halt -p"], a:0, e:"shutdown -r (reboot) now performs an immediate restart."},
+    {q:"Which command powers off a Linux system safely?", o:["reboot", "halt", "shutdown -h now", "restart"], a:2, e:"shutdown -h (halt) is the standard safe power-off command."},
+    {q:"Which process replaces traditional init in most modern Linux distributions?", o:["grubd", "systemd", "sysboot", "kernelctl"], a:1, e:"systemd is the standard for RHEL, Debian, Ubuntu, and Suse."},
+    {q:"Which file contains custom GRUB menu entries?", o:["/etc/grub.d/40_custom", "/etc/menu.lst", "/boot/custom.cfg", "/etc/init.d/custom"], a:0, e:"Scripts in /etc/grub.d are executed to build the menu."},
+    {q:"What is the purpose of chainloading in GRUB?", o:["Load device drivers", "Boot another bootloader", "Compress kernel", "Encrypt partitions"], a:1, e:"Chainloading is how GRUB boots Windows (handing off to BOOTMGR)."},
+    {q:"Which partition contains UEFI boot files?", o:["Swap partition", "Root partition", "EFI System Partition", "Home partition"], a:2, e:"The ESP (EFI System Partition) contains the .efi loaders."},
+    {q:"Which command displays disk partition information?", o:["ps aux", "fdisk -l", "uname -r", "mount -a"], a:1, e:"fdisk -l (list) prints the partition table for all disks."},
+    {q:"What does GRUB_TIMEOUT_STYLE=hidden do?", o:["Deletes GRUB menu", "Hides menu unless interrupted", "Disables timeout", "Forces rescue mode"], a:1, e:"It keeps the boot process clean unless the user hits a key."},
+    {q:"Which command enters rescue mode immediately in systemd?", o:["systemctl rescue", "rescueboot", "bootrescue", "init emergency"], a:0, e:"systemctl rescue is the modern way to drop to a recovery shell."},
+    {q:"What is the purpose of journalctl?", o:["Partition management", "View system logs", "Create kernel modules", "Configure BIOS"], a:1, e:"It queries the systemd binary logs (the journal)."},
+    {q:"Which Linux component communicates directly with hardware?", o:["Shell", "Kernel", "User application", "Bash script"], a:1, e:"The Kernel is the bridge between software and hardware."},
+    {q:"Which file usually stores Linux kernel images?", o:["/home", "/boot", "/etc", "/srv"], a:1, e:"The kernel image (vmlinuz) always lives in /boot."},
+    {q:"Which command displays mounted filesystems?", o:["mount", "ps", "chmod", "whoami"], a:0, e:"'mount' without arguments lists all active mounts."},
+    {q:"Which GRUB command line key edits selected entry?", o:["c", "e", "r", "x"], a:1, e:"'e' allows you to edit the boot parameters of a specific kernel."},
+    {q:"Which GRUB key opens command-line interface?", o:["c", "e", "x", "l"], a:0, e:"'c' opens the GRUB shell (console)."},
+    {q:"Which command repairs package-related boot issues in Debian systems?", o:["apt install --reinstall grub-pc", "yum repair", "kernel-repair", "initfix"], a:0, e:"Reinstalling the package resets the bootloader binaries."},
+    {q:"Which command verifies filesystem consistency during recovery?", o:["chmod", "fsck", "mount", "grep"], a:1, e:"fsck (file system check) repairs disk errors."},
+    {q:"Which boot stage loads the kernel into memory?", o:["BIOS/UEFI through bootloader", "User shell", "SSH daemon", "Login manager"], a:0, e:"The bootloader is the specific piece that copies the kernel to RAM."},
+    {q:"What is the first userspace process called in Linux?", o:["bash", "login", "init/systemd", "grub"], a:2, e:"PID 1 is the parent of all other userspace processes."},
+    {q:"Which command can show boot time analysis in systemd?", o:["systemd-analyze", "boot-analyze", "timeboot", "analyzeboot"], a:0, e:"It shows how long the kernel, initrd, and userspace took to load."},
+    {q:"Which component is responsible for starting Linux services after boot?", o:["GRUB", "BIOS", "systemd/init", "Kernel module only"], a:2, e:"PID 1 starts the targets and their associated services."},
+    {q:"Which file contains systemd unit files?", o:["/etc/systemd/system", "/boot/systemd", "/etc/initramfs", "/kernel/modules"], a:0, e:"This directory is where administrators place custom service files."},
+    {q:"What is the correct Linux boot sequence?", o:["Kernel → BIOS → GRUB → init", "BIOS/UEFI → GRUB → Kernel → init/systemd", "GRUB → BIOS → Kernel → Shell", "init → GRUB → Kernel → BIOS"], a:1, e:"Hardware → Bootloader → Kernel → PID 1."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-counter').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => select(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-container');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function select(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('live-score').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        document.getElementById('quiz-app').style.display = 'none';
+        document.getElementById('final-results').style.display = 'block';
+        document.getElementById('f-score').innerText = `${score}/${quizData.length}`;
+        const pct = (score / quizData.length) * 100;
+        document.getElementById('f-msg').innerText = pct > 80 ? "Master of the Boot! You're ready for Linux admin tasks." : "Good progress. Review BIOS/GRUB concepts to reach 100%!";
+    } else {
+        loadQ();
+    }
+}
+
+loadQ();
+</script>
+</body>
+</html>

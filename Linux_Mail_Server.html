@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mail Server Mastery - 80 MCQ Trainer</title>
+<style>
+    :root {
+        --mail-dark: #2c3e50;
+        --postfix-blue: #2980b9;
+        --dovecot-teal: #16a085;
+        --success: #27ae60;
+        --danger: #e74c3c;
+        --bg: #000037;
+    }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 850px; width: 100%; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 6px solid var(--mail-dark); }
+    
+    .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #7f8c8d; }
+    .progress-outer { background: #dcdde1; height: 10px; border-radius: 5px; margin-bottom: 25px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--postfix-blue); width: 0%; transition: 0.4s ease-in-out; }
+
+    .q-box h2 { font-size: 1.25rem; color: #2c3e50; line-height: 1.5; margin-bottom: 25px; }
+    
+    .opt { 
+        display: block; padding: 15px; margin-bottom: 12px; border: 2px solid #dcdde1; 
+        border-radius: 8px; cursor: pointer; transition: 0.2s; background: #fff; font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { border-color: var(--postfix-blue); background: #f1f2f6; }
+    
+    .opt.correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: 600; }
+    .opt.wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; padding: 20px; border-radius: 8px; background: #e3f2fd; 
+        border-left: 5px solid var(--postfix-blue); display: none; animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #dcdde1; }
+    button { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s; }
+    .btn-next { background: var(--mail-dark); color: white; }
+    .btn-next:hover { background: #1a252f; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: var(--postfix-blue); margin: 15px 0; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="stats">
+            <span id="q-label">Question 1/80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Connecting to SMTP server...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Mail Server Certification Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Restart Trainer</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which protocol is primarily responsible for sending emails between mail servers?", o:["IMAP", "POP3", "SMTP", "FTP"], a:2, e:"SMTP (Simple Mail Transfer Protocol) is the standard for server-to-server and client-to-server mail transmission."},
+    {q:"Which mail server software is commonly used as an SMTP server in Linux?", o:["Apache", "Dovecot", "Postfix", "Samba"], a:2, e:"Postfix is a highly popular Mail Transfer Agent (MTA) for SMTP services."},
+    {q:"What is the primary function of Dovecot?", o:["DNS resolution", "File sharing", "Email retrieval service", "Firewall management"], a:2, e:"Dovecot provides IMAP and POP3 retrieval services for mail clients."},
+    {q:"Which protocol allows users to keep emails synchronized across multiple devices?", o:["SMTP", "POP3", "IMAP", "SNMP"], a:2, e:"IMAP synchronizes states (read/unread) and folders across all connected devices."},
+    {q:"Which port is commonly used by SMTP for server-to-server transfer?", o:["25", "53", "110", "143"], a:0, e:"Port 25 is the legacy and default port for mail delivery between servers."},
+    {q:"Which port is the default for POP3?", o:["25", "110", "143", "993"], a:1, e:"Standard POP3 uses port 110. Encrypted POP3S uses port 995."},
+    {q:"Which port is used by standard IMAP?", o:["21", "53", "143", "3306"], a:2, e:"Standard IMAP uses port 143. Encrypted IMAPS uses port 993."},
+    {q:"What does SMTP stand for?", o:["Simple Mail Transfer Protocol", "Secure Mail Transmission Protocol", "System Mail Program", "Secure Message Transfer Process"], a:0, e:"Simple Mail Transfer Protocol."},
+    {q:"Which protocol category is mainly used for receiving emails?", o:["SMTP", "HTTP", "IMAP/POP3", "FTP"], a:2, e:"IMAP and POP3 are retrieval protocols used by mail clients."},
+    {q:"Which component stores users’ mailbox data?", o:["DNS server", "Mailbox server", "Router", "Proxy server"], a:1, e:"The Mailbox server (MDA) stores messages locally on the disk for user access."},
+    {q:"Which secure protocol version is associated with IMAP over SSL?", o:["IMAPS", "SMTPS", "POPS", "SSHIMAP"], a:0, e:"IMAPS operates on port 993 and provides encrypted retrieval."},
+    {q:"Which command checks whether Postfix service is running?", o:["systemctl status postfix", "postfix check service", "service mail check", "postfix status all"], a:0, e:"systemctl status is the standard systemd command to check service state."},
+    {q:"Which file is the main configuration file for Postfix?", o:["dovecot.conf", "main.cf", "master.passwd", "postfix.conf"], a:1, e:"/etc/postfix/main.cf contains almost all global Postfix settings."},
+    {q:"Which file controls Postfix daemon processes?", o:["daemon.cf", "services.conf", "master.cf", "smtpd.cf"], a:2, e:"/etc/postfix/master.cf defines individual service behaviors for Postfix."},
+    {q:"What is the primary role of an MTA?", o:["Retrieve mail", "Send and route mail", "Encrypt files", "Manage databases"], a:1, e:"A Mail Transfer Agent (MTA) moves mail from one server to another using SMTP."},
+    {q:"Which protocol downloads emails locally and traditionally deletes them from the server?", o:["IMAP", "SMTP", "POP3", "SSH"], a:2, e:"POP3 is designed for local download; IMAP is designed for server-side management."},
+    {q:"Which service typically works together with Postfix for mailbox access?", o:["Apache", "MySQL", "Dovecot", "DHCP"], a:2, e:"Postfix (Send) + Dovecot (Retrieve) is the classic Linux mail stack."},
+    {q:"Which command reloads Postfix configuration without restarting?", o:["postfix refresh", "systemctl reload postfix", "postfix restart now", "service smtp reload"], a:1, e:"Reload applies 'main.cf' changes without dropping active connections."},
+    {q:"Which secure port is commonly used for SMTP over SSL (Legacy)?", o:["22", "80", "443", "465"], a:3, e:"Port 465 was originally used for SMTPS, though 587 (STARTTLS) is now preferred."},
+    {q:"What is the purpose of mail queues in Postfix?", o:["Store DNS records", "Temporarily hold emails before delivery", "Encrypt emails", "Compress messages"], a:1, e:"Queues hold mail if the destination server is offline or busy."},
+    {q:"Which command displays the Postfix mail queue?", o:["postqueue -p", "postfix show queue", "mailq status", "smtpqueue list"], a:0, e:"'postqueue -p' (or 'mailq') lists all pending/deferred messages."},
+    {q:"Which protocol works on port 993?", o:["POP3", "SMTP", "Secure IMAP", "FTP"], a:2, e:"Port 993 is reserved for IMAP over SSL/TLS (IMAPS)."},
+    {q:"Which protocol works on port 995?", o:["SMTP", "POP3S", "IMAPS", "SSH"], a:1, e:"Port 995 is reserved for POP3 over SSL/TLS (POP3S)."},
+    {q:"Which configuration parameter defines the mail domain in Postfix?", o:["mydomain", "hostname", "smtpdomain", "relaymail"], a:0, e:"'mydomain' is used to define the base domain name for the server."},
+    {q:"Which parameter defines the hostname of the mail server?", o:["mynetwork", "myhostname", "mailserver", "relayhost"], a:1, e:"'myhostname' sets the FQDN of the specific mail server node."},
+    {q:"What is the role of relayhost in Postfix?", o:["Store local mailboxes", "Define outgoing mail relay server", "Manage DNS", "Configure users"], a:1, e:"A relayhost is an external SMTP server that forwards your outgoing mail."},
+    {q:"Which protocol is best suited for accessing mail from multiple devices?", o:["POP3", "Telnet", "IMAP", "FTP"], a:2, e:"IMAP keeps mail on the server, ensuring all devices see the same folders and flags."},
+    {q:"Which Linux package provides Dovecot services?", o:["postfix", "dovecot", "sendmail", "bind9"], a:1, e:"The package 'dovecot-imapd' or 'dovecot-pop3d' (often bundled as 'dovecot')."},
+    {q:"Which authentication method is considered safer for email access?", o:["Plain text", "SSL/TLS encrypted authentication", "Anonymous login", "FTP auth"], a:1, e:"Encryption prevents credentials from being stolen in transit."},
+    {q:"Which command is commonly used to test SMTP connectivity?", o:["ssh", "ftp", "telnet", "pingmail"], a:2, e:"'telnet [host] 25' allows manual testing of SMTP commands."},
+    {q:"Which DNS record is essential for mail delivery?", o:["PTR", "MX", "AAAA", "TXT"], a:1, e:"MX (Mail Exchanger) records tell other servers where to send your domain's mail."},
+    {q:"What does MX stand for in DNS?", o:["Mail Exchange", "Message Extension", "Mail Execution", "Main Exchange"], a:0, e:"Mail Exchange."},
+    {q:"Which command restarts Dovecot service?", o:["systemctl restart dovecot", "service imap restart", "dovecot restart", "restart-mailbox"], a:0, e:"'systemctl restart dovecot' is the standard on Ubuntu/RHEL/Debian."},
+    {q:"Which protocol is stateless regarding mailbox synchronization?", o:["IMAP", "POP3", "HTTPS", "SMTP"], a:1, e:"POP3 doesn't track folder structures or read/unread states on the server."},
+    {q:"Which software can function as both POP3 and IMAP server?", o:["Apache", "Dovecot", "Bind9", "Nginx"], a:1, e:"Dovecot is a multi-protocol MDA (Mail Delivery Agent)."},
+    {q:"What is the purpose of SSL/TLS in mail servers?", o:["Increase storage", "Encrypt communication", "Compress attachments", "Improve DNS speed"], a:1, e:"It ensures privacy and integrity for email contents and passwords."},
+    {q:"Which protocol is responsible for client-to-server outgoing submission?", o:["SMTP", "IMAP", "POP3", "SNMP"], a:0, e:"Clients (Outlook/Gmail) use SMTP (usually on port 587) to send mail."},
+    {q:"Which command checks Postfix configuration syntax?", o:["postfix check", "postfix verify", "postfix syntax", "smtpcheck"], a:0, e:"'postfix check' looks for directory permission errors and syntax typos."},
+    {q:"Which configuration file is commonly associated with Dovecot?", o:["main.cf", "named.conf", "dovecot.conf", "exports"], a:2, e:"/etc/dovecot/dovecot.conf is the main entry point for Dovecot config."},
+    {q:"Which protocol allows server-side folder management?", o:["POP3", "IMAP", "SMTP", "FTP"], a:1, e:"IMAP allows users to create, delete, and rename folders on the server disk."},
+    {q:"What happens if an SMTP server cannot deliver a message immediately?", o:["Deletes it", "Places it in queue", "Sends to DNS", "Converts to POP3"], a:1, e:"Postfix will retry delivery at set intervals for several days before failing."},
+    {q:"Which tool is useful for checking whether SMTP port 25 is open?", o:["chmod", "netstat", "grep", "passwd"], a:1, e:"'netstat -tulnp' or 'ss -tulnp' shows listening ports."},
+    {q:"Which mail retrieval protocol is newer and more feature-rich?", o:["POP3", "IMAP", "SMTP", "FTP"], a:1, e:"IMAP is the modern standard for synchronized email access."},
+    {q:"Which command is commonly used to install Postfix on Debian/Ubuntu?", o:["apt install postfix", "yum install postfix", "rpm -ivh postfix", "installpkg postfix"], a:0, e:"Debian-based systems use the APT package manager."},
+    {q:"Which service is responsible for email retrieval?", o:["Postfix", "Dovecot", "Bind9", "Apache"], a:1, e:"Dovecot retrieves; Postfix sends."},
+    {q:"Which mail protocol generally keeps emails stored on the server?", o:["POP3", "IMAP", "FTP", "SMTP"], a:1, e:"IMAP is designed to be 'always server-side'."},
+    {q:"Which protocol is used by Outlook or Thunderbird to send mail?", o:["SMTP", "POP3", "IMAP", "DHCP"], a:0, e:"SMTP is the protocol for 'outgoing' mail."},
+    {q:"Which email component accepts incoming SMTP connections?", o:["SMTP daemon", "DHCP server", "FTP daemon", "SSH daemon"], a:0, e:"The smtpd process inside Postfix handles incoming traffic."},
+    {q:"Which command can display currently listening ports?", o:["lsblk", "ss -tuln", "mount", "fdisk"], a:1, e:"'ss' is the modern utility for socket statistics."},
+    {q:"Which secure technology is commonly paired with SMTP?", o:["TLS", "RAID", "LVM", "NFS"], a:0, e:"STARTTLS or SSL/TLS is used to wrap SMTP in encryption."},
+    {q:"Which configuration helps prevent unauthorized mail relay?", o:["open relay", "relay restrictions", "FTP restrictions", "DNS recursion"], a:1, e:"Parameters like 'smtpd_relay_restrictions' stop spammers from using your server."},
+    {q:"What is an open relay?", o:["Secure gateway", "SMTP server allowing anyone to send mail", "POP3 mailbox", "DNS backup"], a:1, e:"An open relay is a misconfigured server that spammers use to hide their identity."},
+    {q:"Which command shows mail logs in many Linux distributions?", o:["cat /var/log/maillog", "cat /etc/passwd", "cat /proc/cpuinfo", "ls /boot"], a:0, e:"Mail logs are typically in /var/log/maillog (RHEL) or /var/log/mail.log (Debian)."},
+    {q:"Which mail protocol uses a 'download and manage locally' approach?", o:["IMAP", "SMTP", "POP3", "SNMP"], a:2, e:"POP3 (Post Office Protocol) works like a physical mailbox—you take the letters home."},
+    {q:"Which service usually authenticates email users for mailbox access?", o:["Dovecot", "Apache", "Bind", "DHCP"], a:0, e:"Dovecot checks usernames and passwords before allowing IMAP/POP access."},
+    {q:"Which SMTP port is commonly used for authenticated mail submission?", o:["20", "53", "587", "995"], a:2, e:"Port 587 (Submission) is the standard for clients sending mail to their server."},
+    {q:"Which email server software is known for security and modular configuration?", o:["Postfix", "Telnet", "FTPD", "Squid"], a:0, e:"Postfix was built as a secure alternative to the older Sendmail."},
+    {q:"Which command can test DNS MX records?", o:["nslookup", "chmod", "fdisk", "mount"], a:0, e:"'nslookup -query=mx domain.com' or 'dig MX domain.com'."},
+    {q:"Which protocol is suitable for offline email access?", o:["SMTP", "POP3", "SNMP", "DHCP"], a:1, e:"Because POP3 downloads everything, you can read it without an active connection."},
+    {q:"Which configuration issue commonly causes mail delivery failure?", o:["Wrong MX records", "Large RAM", "Fast CPU", "Correct DNS"], a:0, e:"If the MX record is wrong, sender servers won't know where to deliver your mail."},
+    {q:"Which Linux firewall service may need SMTP ports opened?", o:["firewalld", "cron", "atd", "cups"], a:0, e:"Firewalld or Iptables must permit traffic on ports 25, 587, 993, etc."},
+    {q:"Which protocol is best for centralized mailbox management?", o:["IMAP", "POP3", "FTP", "SMTP"], a:0, e:"IMAP keeps the central server as the single source of truth."},
+    {q:"Which command starts Postfix service?", o:["systemctl start postfix", "postfix up", "mail start", "smtp enable"], a:0, e:"The standard systemd command for Postfix."},
+    {q:"Which technology secures passwords during email login?", o:["RAID", "SSL/TLS", "LVM", "GPT"], a:1, e:"SSL/TLS provides the encrypted tunnel for the password exchange."},
+    {q:"Which email protocol supports server-side states like 'Seen'?", o:["POP3", "SMTP", "IMAP", "FTP"], a:2, e:"IMAP flags like \\Seen are stored on the server disk."},
+    {q:"Which Postfix parameter defines trusted networks for relaying?", o:["mynetworks", "mydomain", "relayhost", "smtpd"], a:0, e:"'mynetworks' tells Postfix which IP ranges don't need authentication to send mail."},
+    {q:"Which utility is often used to send test emails from the terminal?", o:["mail", "ls", "fdisk", "mount"], a:0, e:"The 'mail' command (from mailutils or bsd-mailx) allows CLI mail sending."},
+    {q:"Which protocol is more bandwidth-efficient for large synchronized mailboxes?", o:["IMAP", "POP3", "FTP", "TFTP"], a:0, e:"IMAP only downloads headers initially, saving data for large accounts."},
+    {q:"Which command checks whether Dovecot is active?", o:["systemctl status dovecot", "dovecot check", "mail status", "imap status"], a:0, e:"systemctl status monitors the PID of the dovecot daemon."},
+    {q:"Which email protocol is generally simpler and older?", o:["IMAP", "SMTP", "POP3", "HTTPS"], a:2, e:"POP3 (1988) is simpler and lacks the advanced sync of IMAP."},
+    {q:"Which component handles final email delivery to users’ local storage?", o:["MDA", "DHCP", "Proxy", "DNS"], a:0, e:"The Mail Delivery Agent (MDA) like 'procmail' or Dovecot's LMTP handles local delivery."},
+    {q:"Which command flushes the Postfix mail queue?", o:["postqueue -f", "postfix clear", "smtp flush", "queue restart"], a:0, e:"'postqueue -f' (flush) tells Postfix to try delivering deferred mail immediately."},
+    {q:"Which protocol supports hierarchical mailbox folders?", o:["SMTP", "POP3", "IMAP", "DNS"], a:2, e:"IMAP allows creating subfolders (e.g. INBOX/Work/Project)."},
+    {q:"Which security mechanism helps reduce spam by identifying authorized senders?", o:["Open relay", "SPF/DKIM", "Anonymous SMTP", "Telnet"], a:1, e:"SPF and DKIM are DNS-based records that verify the sender's legitimacy."},
+    {q:"Which service typically listens on TCP port 143?", o:["SMTP", "IMAP", "POP3", "DNS"], a:1, e:"Standard IMAP."},
+    {q:"Which mail server issue can occur due to incorrect reverse DNS?", o:["Faster delivery", "Spam rejection", "Higher storage", "IMAP failure"], a:1, e:"Most servers reject mail if the IP doesn't resolve back to the sender domain (rDNS)."},
+    {q:"Which Linux command displays real-time mail logs?", o:["tail -f /var/log/maillog", "df -h", "lsblk", "fdisk"], a:0, e:"'-f' (follow) is the best way to watch logs during a live mail test."},
+    {q:"Which mail protocol is best for webmail synchronization?", o:["POP3", "IMAP", "FTP", "SSH"], a:1, e:"Webmail clients (Roundcube/SquirrelMail) require IMAP to mirror the server content."},
+    {q:"Which configuration is essential for encrypted email communication?", o:["SSL/TLS certificates", "RAID", "Swap", "NFS"], a:0, e:"Certificates (like Let's Encrypt) are required to initiate a secure TLS handshake."},
+    {q:"Which combination is most commonly used in Linux mail server setups?", o:["Apache + FTP", "Postfix + Dovecot", "Samba + DHCP", "Bind + Squid"], a:1, e:"Postfix (SMTP Send) and Dovecot (IMAP/POP3 Retrieve) is the industry standard."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Technical Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'block';
+        document.getElementById('f-score').innerText = `${score}/${quizData.length}`;
+        const pct = (score / quizData.length) * 100;
+        document.getElementById('f-msg').innerText = pct > 75 ? "Expert Mail Administrator Status achieved!" : "Keep practicing the config files and ports!";
+    } else {
+        loadQ();
+    }
+}
+
+loadQ();
+</script>
+</body>
+</html>

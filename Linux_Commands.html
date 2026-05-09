@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Commands Mastery - 80 MCQ Quiz</title>
+<style>
+    :root {
+        --linux-blue: #2c3e50;
+        --terminal-green: #27ae60;
+        --error-red: #c0392b;
+        --accent: #3498db;
+        --bg: #000037;
+    }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 800px; width: 100%; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); }
+    
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; color: var(--linux-blue); }
+    .progress-bar-bg { background: #dcdde1; height: 10px; border-radius: 5px; margin-bottom: 25px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: 0.5s ease-out; }
+
+    .question-box h2 { font-size: 1.25rem; color: #2d3436; line-height: 1.5; margin-bottom: 25px; }
+    
+    .option { 
+        display: block; padding: 15px; margin-bottom: 12px; border: 2px solid #dcdde1; 
+        border-radius: 6px; cursor: pointer; transition: 0.2s; background: #fff; font-size: 1rem;
+    }
+    .option:hover:not(.locked) { border-color: var(--accent); background: #f1f9ff; }
+    
+    .option.correct { background: #d4edda !important; border-color: var(--terminal-green) !important; color: #155724; font-weight: 600; }
+    .option.wrong { background: #f8d7da !important; border-color: var(--error-red) !important; color: #721c24; }
+    .option.locked { cursor: default; }
+
+    .explanation { 
+        margin-top: 20px; padding: 15px; border-radius: 6px; background: #dfe6e9; 
+        border-left: 5px solid var(--accent); display: none; animation: fadeIn 0.4s;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 30px; border-top: 2px solid #f1f2f6; padding-top: 20px; }
+    button { padding: 12px 28px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s; }
+    .btn-next { background: var(--accent); color: white; }
+    .btn-next:hover { background: #2980b9; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #summary { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: var(--accent); margin: 15px 0; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1 of 80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-fill" id="p-fill"></div></div>
+
+        <div class="question-box">
+            <h2 id="q-text">Loading...</h2>
+            <div id="opt-container"></div>
+            <div id="exp-box" class="explanation"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="summary">
+        <h1>Command Training Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which command is used to list files and directories in Linux?", o:["pwd", "ls", "cd", "mkdir"], a:1, e:"The 'ls' command is used to display contents of a directory. It is the most used navigation command."},
+    {q:"Which option with ls displays hidden files?", o:["ls -h", "ls -l", "ls -a", "ls -s"], a:2, e:"Files starting with '.' are hidden. '-a' stands for 'all' and shows them."},
+    {q:"Which command shows the current working directory?", o:["cd", "pwd", "dir", "locate"], a:1, e:"'pwd' (Print Working Directory) shows the absolute path of your current location."},
+    {q:"Which command is used to change directories?", o:["mv", "pwd", "cd", "cp"], a:2, e:"'cd' (Change Directory) allows you to move throughout the filesystem."},
+    {q:"Which command copies files from one location to another?", o:["mv", "cp", "rm", "touch"], a:1, e:"'cp' creates a duplicate copy of a file or folder."},
+    {q:"What does the command cp -r do?", o:["Removes recursively", "Renames files", "Copies directories recursively", "Displays output"], a:2, e:"'-r' (recursive) allows copying folders along with all their sub-contents."},
+    {q:"Which command is used to move or rename files?", o:["cp", "rm", "mv", "chmod"], a:2, e:"'mv' moves a file to a new path or renames it if the path remains the same."},
+    {q:"Which command deletes files in Linux?", o:["delete", "erase", "rm", "del"], a:2, e:"'rm' (remove) deletes files. Note: Linux has no 'Undo' for this command."},
+    {q:"Which command removes an empty directory?", o:["rmdir", "rm -f", "deldir", "remove"], a:0, e:"'rmdir' only works if the directory has no files or subfolders inside."},
+    {q:"Which command creates a new directory?", o:["md", "mkdir", "create", "makedir"], a:1, e:"'mkdir' (Make Directory) is used to create new folders."},
+    {q:"Which command creates an empty file?", o:["cat", "echo", "touch", "head"], a:2, e:"'touch' creates a file if it doesn't exist, or updates the timestamp if it does."},
+    {q:"What is the purpose of the cat command?", o:["Compress files", "Display file contents", "Change permissions", "Delete files"], a:1, e:"'cat' (concatenate) is primarily used to read and output the text inside files."},
+    {q:"Which command displays file content in reverse order?", o:["tail", "reverse", "tac", "cat -r"], a:2, e:"'tac' is the inverse of 'cat'. It prints the last line first."},
+    {q:"Which command shows the first 10 lines of a file by default?", o:["tail", "head", "cat", "grep"], a:1, e:"'head' pulls the top 10 lines of a document to the terminal."},
+    {q:"Which command shows the last 10 lines of a file?", o:["end", "head", "tail", "tac"], a:2, e:"'tail' pulls the bottom 10 lines; very useful for monitoring logs."},
+    {q:"Which command continuously monitors a growing log file?", o:["tail -f", "head -f", "grep -f", "watch"], a:0, e:"'-f' stands for 'follow'. It keeps the file open and displays new lines in real-time."},
+    {q:"Which command is used to search text patterns in files?", o:["locate", "grep", "find", "search"], a:1, e:"'grep' (Global Regular Expression Print) searches for specific strings of text."},
+    {q:"Which command searches files by filename in real time?", o:["locate", "grep", "find", "search"], a:2, e:"'find' searches the live filesystem based on names, dates, or sizes."},
+    {q:"Which command searches files using a prebuilt database?", o:["grep", "find", "locate", "whereis"], a:2, e:"'locate' is faster than find because it reads from a pre-indexed database."},
+    {q:"Which command updates the database used by locate?", o:["updatedb", "locate -u", "dbupdate", "refreshdb"], a:0, e:"'updatedb' must be run (often as root) to index newly created files for locate."},
+    {q:"Which command displays running processes?", o:["jobs", "ps", "proc", "topdir"], a:1, e:"'ps' (Process Status) shows a snapshot of current active processes."},
+    {q:"Which command displays background jobs in the current shell?", o:["bg", "ps", "jobs", "proc"], a:2, e:"'jobs' lists processes that are currently stopped or running in the background of your session."},
+    {q:"Which command displays the manual page of another command?", o:["help", "info", "man", "guide"], a:2, e:"'man' (Manual) provides the complete documentation for almost any Linux command."},
+    {q:"Which command changes file permissions?", o:["chmod", "chown", "passwd", "permit"], a:0, e:"'chmod' (Change Mode) sets read, write, and execute bits."},
+    {q:"Which command changes file ownership?", o:["chgrp", "chmod", "chown", "ownmod"], a:2, e:"'chown' (Change Owner) assigns a file to a specific user and/or group."},
+    {q:"What does permission 755 mean?", o:["rwxrwxrwx", "rwxr-xr-x", "rw-r--r--", "r-xr-xr-x"], a:1, e:"7(rwx) for owner, 5(rx) for group, and 5(rx) for others."},
+    {q:"What does permission 644 mean?", o:["rw-r--r--", "rwxrwxrwx", "r-xr-xr-x", "rwxr-xr-x"], a:0, e:"6(rw-) for owner, 4(r--) for group, and 4(r--) for others."},
+    {q:"Which command compresses files using the gzip algorithm?", o:["tar", "gzip", "zip", "compress"], a:1, e:"'gzip' is the standard Linux compression tool producing .gz files."},
+    {q:"Which command decompresses .gz files?", o:["unzip", "gunzip", "untar", "extract"], a:1, e:"'gunzip' reverses the gzip compression."},
+    {q:"Which command creates archive files without compression?", o:["zip", "gzip", "tar", "unzip"], a:2, e:"'tar' (Tape Archive) bundles multiple files into one; it doesn't compress unless told to."},
+    {q:"Which option with tar creates an archive?", o:["-x", "-c", "-t", "-d"], a:1, e:"'-c' stands for 'Create'."},
+    {q:"Which option with tar extracts files?", o:["-e", "-r", "-x", "-u"], a:2, e:"'-x' stands for 'Extract'."},
+    {q:"Which option with tar enables gzip compression?", o:["-g", "-z", "-j", "-v"], a:1, e:"'-z' tells tar to filter the archive through gzip."},
+    {q:"Which command creates ZIP archives?", o:["gzip", "tar", "zip", "pack"], a:2, e:"'zip' is a cross-platform tool that both archives and compresses."},
+    {q:"Which command extracts ZIP archives?", o:["unzip", "gunzip", "untar", "extract"], a:0, e:"'unzip' is the tool for .zip files."},
+    {q:"Which command searches case-insensitively using grep?", o:["grep -r", "grep -i", "grep -n", "grep -v"], a:1, e:"'-i' stands for 'ignore case'."},
+    {q:"Which grep option shows line numbers?", o:["-n", "-i", "-r", "-v"], a:0, e:"'-n' (number) helps you find where in the file the match exists."},
+    {q:"Which grep option inverts the search result?", o:["-i", "-v", "-n", "-c"], a:1, e:"'-v' returns all lines that do NOT contain the specified pattern."},
+    {q:"Which command finds only directories?", o:["find / -f", "find / -type d", "find / -type f", "find /dir"], a:1, e:"'-type d' limits search results to Directories."},
+    {q:"Which command finds only regular files?", o:["find / -type f", "find / -type d", "locate -f", "grep file"], a:0, e:"'-type f' limits search results to Files."},
+    {q:"What is the purpose of echo?", o:["Delete files", "Print text/output", "Compress data", "Search directories"], a:1, e:"'echo' repeats whatever text or variable you give it to the screen."},
+    {q:"Which command can create a file using redirection?", o:["echo 'Hi' > f.txt", "mkdir f.txt", "cp f.txt", "rm f.txt"], a:0, e:"Redirection (>) sends output to a file instead of the screen, creating it if needed."},
+    {q:"What does rm -rf do?", o:["Rename", "Forceful recursive removal", "Recover files", "Display recursive"], a:1, e:"Extremely powerful and dangerous; deletes a folder and everything inside without asking."},
+    {q:"Which command displays all processes of all users?", o:["ps -e", "ps -x", "jobs", "proc"], a:0, e:"'-e' (every) shows processes belonging to all users across the entire system."},
+    {q:"Which command shows detailed file permissions?", o:["ls -l", "ls -a", "ls -h", "ls -r"], a:0, e:"'-l' (long listing) shows permissions, owner, size, and date."},
+    {q:"Which symbol represents execute permission?", o:["r", "w", "x", "e"], a:2, e:"'x' stands for 'eXecute'."},
+    {q:"What does chmod +x file.sh do?", o:["Deletes", "Compresses", "Adds execute permission", "Renames"], a:2, e:"It makes a script or file runnable as a program."},
+    {q:"Which command changes ownership recursively?", o:["chown -r", "chown -R", "chmod -R", "own -r"], a:1, e:"'-R' (capital) is the standard recursive flag for ownership/permissions."},
+    {q:"Which command displays the absolute path of a command?", o:["whereis", "locate", "pwd", "path"], a:0, e:"'whereis' shows where the binary, source, and man page for a command are located."},
+    {q:"Which command is used to create both files and directories together?", o:["mkdir -p", "touch -p", "cp -p", "mv -p"], a:0, e:"'-p' (parents) creates any missing parent folders in the path you provide."},
+    {q:"What is a hard link?", o:["Shortcut", "Copy", "Inode pointer", "Compressed"], a:2, e:"A hard link is just another name for the exact same physical data on the disk."},
+    {q:"What is a soft link?", o:["Duplicate", "Symbolic pointer", "Archive", "Hidden"], a:1, e:"A soft/symbolic link is a special file that points to the name of another file."},
+    {q:"Which command creates a soft link?", o:["ln f1 f2", "ln -s src tgt", "link src tgt", "cp -s"], a:1, e:"'-s' stands for 'symbolic'."},
+    {q:"Which command creates a hard link?", o:["ln src tgt", "ln -s src tgt", "cp src tgt", "link -s"], a:0, e:"'ln' without flags creates a hard link by default."},
+    {q:"Which type of link can cross filesystems?", o:["Hard", "Soft", "Both", "None"], a:1, e:"Soft links only care about the name/path, so they can point across different disks."},
+    {q:"What happens to a soft link if the original file is deleted?", o:["Nothing", "Link breaks", "Converts", "Restores"], a:1, e:"The link points to a name that no longer exists, resulting in a 'hanging' link."},
+    {q:"What is the main difference between tar and zip?", o:["tar auto-compresses", "zip can't archive", "tar archives, zip does both", "zip is Windows only"], a:2, e:"tar is for bundling; zip is for bundling and shrinking."},
+    {q:"Which command creates a compressed tar archive?", o:["tar -cvzf f.tar.gz d", "gzip d", "zip d", "tar -xvf"], a:0, e:"c=create, v=verbose, z=gzip, f=file."},
+    {q:"Which command extracts a .tar.gz file?", o:["tar -cvf", "tar -xvzf", "gzip -x", "unzip"], a:1, e:"x=extract, v=verbose, z=gzip, f=file."},
+    {q:"Which command searches recursively using grep?", o:["grep -r", "grep -v", "grep -i", "grep -n"], a:0, e:"'-r' tells grep to look through every file in subdirectories."},
+    {q:"Which command displays only matching count in grep?", o:["grep -v", "grep -c", "grep -n", "grep -l"], a:1, e:"'-c' (count) returns a number instead of the actual lines."},
+    {q:"Which command shows filenames containing matches?", o:["grep -l", "grep -n", "grep -x", "grep -r"], a:0, e:"'-l' (list) prints only the names of files that have a match."},
+    {q:"Which command searches for files modified in last 7 days?", o:["find / -mtime -7", "locate -7", "grep -7", "ls -7"], a:0, e:"'find' with '-mtime' filters based on modified days."},
+    {q:"Which command searches files by size?", o:["grep -size", "locate -s", "find / -size", "ls -size"], a:2, e:"'find' allows searching for files over or under specific byte/MB sizes."},
+    {q:"Which command shows process tree hierarchy?", o:["ps aux", "pstree", "jobs", "top"], a:1, e:"'pstree' visually shows which processes started which sub-processes."},
+    {q:"Which command runs a process in background?", o:["proc &", "jobs &", "bg proc", "runbg"], a:0, e:"Appending '&' to a command sends it to the background immediately."},
+    {q:"Which command brings a background job to foreground?", o:["fg", "bg", "jobs", "ps"], a:0, e:"'fg' (foreground) brings back a background task so you can interact with it."},
+    {q:"Which command resumes a suspended process in background?", o:["fg", "jobs", "bg", "ps"], a:2, e:"'bg' (background) restarts a stopped/paused job without bringing it to your screen."},
+    {q:"Which command displays all manual pages containing a keyword?", o:["man -k", "grep man", "locate man", "help -k"], a:0, e:"'-k' (keyword) searches the 'short descriptions' of all installed manuals."},
+    {q:"Which command changes permission numerically?", o:["chmod 755 f", "chmod rwx f", "chown 755", "touch 755"], a:0, e:"Octal values (0-7) are the standard numerical way to set rwx."},
+    {q:"What does chmod 777 mean?", o:["Full access", "Read-only", "Owner only", "Execute only"], a:0, e:"Very insecure! It gives everyone on the system full read, write, and execute rights."},
+    {q:"Which command creates multiple empty files together?", o:["touch f1 f2", "mkdir f1 f2", "cp f1 f2", "echo f1"], a:0, e:"'touch' accepts multiple arguments to create many files at once."},
+    {q:"Which command appends text to an existing file?", o:["echo 't' > f", "echo 't' >> f", "cat > f", "touch f"], a:1, e:"'>>' is the append operator. '>' would overwrite the whole file."},
+    {q:"Which command displays hidden files with detailed format?", o:["ls -a", "ls -l", "ls -la", "ls -lh"], a:2, e:"Combining '-l' and '-a' gives a full detailed view of every file including hidden ones."},
+    {q:"Which command copies preserving permissions?", o:["cp -p", "cp -r", "cp -v", "cp -f"], a:0, e:"'-p' (preserve) keeps the original timestamps and ownership during a copy."},
+    {q:"Which command moves all .txt files to another directory?", o:["mv *.txt /t", "cp *.txt /t", "rm *.txt", "cd *.txt"], a:0, e:"The asterisk '*' is a wildcard that matches anything followed by '.txt'."},
+    {q:"Which command displays disk usage of files?", o:["ps", "df", "du", "ls"], a:2, e:"'du' (Disk Usage) shows how much space specific files and folders take up."},
+    {q:"Which command shows filesystem free space?", o:["du", "df", "free", "lsblk"], a:1, e:"'df' (Disk Free) shows the overall storage availability on your mounted partitions."},
+    {q:"Which command searches for the word 'error' inside log.txt?", o:["grep err l.txt", "find err l.txt", "locate err l.txt", "cat err l.txt"], a:0, e:"grep is the standard tool for 'looking inside' files for text strings."},
+    {q:"Which command combination monitors logs in real time?", o:["cat l.txt", "head l.txt", "tail -f l.txt", "tac l.txt"], a:2, e:"'tail -f' is the industry standard for watching live logs as they are written."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1} of ${quizData.length}`;
+    document.getElementById('p-fill').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-container');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => select(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-box');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish' : 'Next';
+}
+
+function select(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('summary').style.display = 'block';
+        document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+        const pct = (score / quizData.length) * 100;
+        document.getElementById('f-msg').innerText = pct >= 80 ? "Root Access Granted! You are a Linux pro." : "Keep practicing the terminal!";
+    } else {
+        loadQ();
+    }
+}
+
+loadQ();
+</script>
+</body>
+</html>
